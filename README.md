@@ -6,6 +6,10 @@ A better Lifestack for students: a 10-second check-in replaces the wearable, Sta
 
 Built at CUSEC BYOB 2026, tracks Glow Up x Take My Money.
 
+- Live app: https://tooonnnnyyy.github.io/restack/
+- Base44 version: https://app.base44.com/apps/6b0a2b46c1d63f792c106d6f/editor/preview
+- Figma prototype: https://www.figma.com/proto/UBO04RHjuqSvWJViH83GS2?node-id=36-2&starting-point-node-id=36-2&scaling=scale-down
+
 ## Open it
 
 Double-click `index.html` (Chrome for the voice call). No install, no build, no keys. Works offline after the first load (fonts are cached).
