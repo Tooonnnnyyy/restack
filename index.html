@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReStack</title>
+<meta name="description" content="ReStack: energy-aware planning with no wearable and no paywall. A 10-second check-in, a voice planner you can call, and XP for smart scheduling.">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='20' width='24' height='7' rx='3.5' fill='%2394A3B8'/%3E%3Crect x='7' y='12' width='18' height='7' rx='3.5' fill='%23F59E0B'/%3E%3Crect x='10' y='4' width='12' height='7' rx='3.5' fill='%2322C55E'/%3E%3C/svg%3E">
+<style>
+/* Hallmark · shape: app screen · theme: custom (palette and face fixed by the brief) · posture: committed · nav: top bar plus bottom tab bar · footer: build credit line · hero: curve card · signature: the energy curve with the day laid on it | tokens: astryx-style ramps to semantic to component */
+/* critique: one dense app screen per tab; chunky pressable controls carry the play, the curve carries the meaning */
+
+/* =====================================================================
+   1. TOKENS
+   Layered like the Astryx design system (meta/astryx): private palette
+   ramps -> semantic roles -> component roles. Components read only the
+   semantic and component layers, so a theme is a block of overrides.
+   ===================================================================== */
+:root {
+  /* ---- palette ramps (private) ---- */
+  --cream-50: #FFFDF9;
+  --cream-100: #FAF7F2;
+  --cream-200: #F3EDE3;
+  --cream-300: #E8E0D2;
+  --cream-400: #D9CFBE;
+  --ink-950: #0B1428;
+  --ink-900: #14213D;
+  --ink-800: #1E2D50;
+  --ink-600: #3B4766;
+  --ink-500: #5B6478;
+  --ink-300: #9AA1B1;
+  --green-100: #DCFCE7;
+  --green-500: #22C55E;
+  --green-700: #15803D;
+  --amber-100: #FEF3C7;
+  --amber-500: #F59E0B;
+  --amber-700: #B45309;
+  --slate-100: #EEF2F6;
+  --slate-400: #94A3B8;
+  --slate-600: #64748B;
+  --coral-100: #FFE9E4;
+  --coral-300: #FFB4A6;
+  --coral-500: #FF6B57;
+  --coral-700: #D9472F;
+  --white: #FFFFFF;
+  --google-blue: #4285F4;
+  --google-green: #34A853;
+  --google-yellow: #FBBC05;
+  --google-red: #EA4335;
+  --shade-ink-06: rgba(20, 33, 61, .06);
+  --shade-ink-10: rgba(20, 33, 61, .10);
+  --shade-ink-16: rgba(20, 33, 61, .16);
+  --shade-ink-55: rgba(11, 20, 40, .55);
+  --shade-white-10: rgba(255, 255, 255, .10);
+  --shade-white-18: rgba(255, 255, 255, .18);
+  --shade-white-60: rgba(255, 255, 255, .60);
+  --shade-green-50: rgba(34, 197, 94, .5);
+
+  /* ---- semantic roles ---- */
+  --color-backdrop: var(--cream-200);
+  --color-bg: var(--cream-100);
+  --color-surface: var(--white);
+  --color-surface-sunken: var(--cream-200);
+  --color-border: var(--cream-300);
+  --color-border-strong: var(--cream-400);
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--ink-500);
+  --color-text-faint: var(--ink-300);
+  --color-text-inverse: var(--white);
+  --color-inverse-surface: var(--ink-900);
+  --color-inverse-raised: var(--ink-800);
+  --color-peak: var(--green-500);
+  --color-peak-strong: var(--green-700);
+  --color-peak-soft: var(--green-100);
+  --color-focus: var(--amber-500);
+  --color-focus-strong: var(--amber-700);
+  --color-focus-soft: var(--amber-100);
+  --color-calm: var(--slate-400);
+  --color-calm-strong: var(--slate-600);
+  --color-calm-soft: var(--slate-100);
+  --color-boss: var(--coral-500);
+  --color-boss-strong: var(--coral-700);
+  --color-boss-soft: var(--coral-100);
+  --color-boss-line: var(--coral-300);
+  --color-ring: var(--amber-500);
+
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 20px;
+  --radius-control: 16px;
+  --radius-chip: 999px;
+  --radius-app: 32px;
+
+  --shadow-card: 0 1px 2px var(--shade-ink-06), 0 8px 24px var(--shade-ink-06);
+  --shadow-raised: 0 2px 4px var(--shade-ink-10), 0 18px 40px var(--shade-ink-16);
+  --press-depth: 4px;
+
+  --motion-ease: cubic-bezier(.2, .8, .2, 1);
+  --motion-fast: 140ms;
+  --motion-base: 280ms;
+  --motion-slow: 800ms;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* ---- component roles ---- */
+  --btn-height: 52px;
+  --app-width: 430px;
+  --tagline-size: 15px;
+  --knows-size: 15px;
+  --compare-size: 13px;
+}
+
+/* =====================================================================
+   2. BASE
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow-x: clip; }
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-backdrop);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+h1, h2, h3 { line-height: 1.15; overflow-wrap: break-word; min-width: 0; }
+:focus-visible { outline: 3px solid var(--color-ring); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.sm { width: 16px; height: 16px; }
+.ic.lg { width: 28px; height: 28px; }
+.muted { color: var(--color-text-muted); font-size: 14px; }
+
+/* =====================================================================
+   3. APP SHELL (phone-width column, header, scroll view, tab bar)
+   ===================================================================== */
+.stage { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: var(--space-5); }
+.app {
+  position: relative;
+  width: 100%;
+  max-width: var(--app-width);
+  height: min(940px, calc(100dvh - 40px));
+  background: var(--color-bg);
+  border-radius: var(--radius-app);
+  box-shadow: var(--shadow-raised);
+  border: 2px solid var(--color-text);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 2px solid var(--color-border);
+  background: var(--color-bg);
+}
+.brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 900; font-size: 19px; letter-spacing: -.02em; }
+.logo { width: 28px; height: 28px; }
+.logo .l1, .bar-peak { fill: var(--color-peak); }
+.logo .l2, .bar-focus { fill: var(--color-focus); }
+.logo .l3, .bar-calm { fill: var(--color-calm); }
+.top-actions { display: flex; align-items: center; gap: var(--space-2); }
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 var(--space-3);
+  border-radius: var(--radius-chip); font-size: 13px; font-weight: 800;
+  background: var(--color-inverse-surface); color: var(--color-text-inverse);
+  box-shadow: 0 3px 0 var(--ink-950);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.pill-btn:active { transform: translateY(2px); }
+.pill-btn .ic { width: 14px; height: 14px; }
+.pitch-tgl {
+  height: 34px; padding: 0 var(--space-3); border-radius: var(--radius-chip); font-size: 13px; font-weight: 800;
+  border: 2px solid var(--color-border-strong); background: var(--color-surface);
+}
+.pitch-tgl[aria-pressed="true"] { background: var(--color-focus-soft); border-color: var(--color-focus); }
+.view { flex: 1; overflow-y: auto; overflow-x: clip; padding: var(--space-4) var(--space-4) var(--space-6); scroll-behavior: smooth; overscroll-behavior: contain; }
+.tabbar {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 2px solid var(--color-border); background: var(--color-surface);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.tabbar[hidden] { display: none; }
+.tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 0; border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--color-text-faint);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.tab .ic { width: 24px; height: 24px; }
+.tab[aria-current="page"] { color: var(--color-text); }
+.tab[aria-current="page"] .ic { stroke-width: 2.4; }
+.tab:active { transform: scale(.94); }
+.tab.call-tab .tab-bubble {
+  width: 46px; height: 46px; margin-top: calc(-1 * var(--space-5)); border-radius: 50%;
+  display: grid; place-items: center; background: var(--color-peak); color: var(--color-text-inverse);
+  box-shadow: 0 4px 0 var(--color-peak-strong); border: 3px solid var(--color-surface);
+}
+.tab.call-tab .tab-bubble .ic { width: 22px; height: 22px; }
+.live-dot { position: absolute; top: 2px; right: calc(50% - 26px); width: 10px; height: 10px; border-radius: 50%; background: var(--color-boss); border: 2px solid var(--color-surface); animation: blink 1.2s infinite; }
+
+/* =====================================================================
+   4. PRIMITIVES (cards, buttons, chips, switches, sliders)
+   ===================================================================== */
+.card { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-4); margin-bottom: var(--space-4); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+.card-head h2, .sec-title { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.link { font-weight: 700; font-size: 14px; color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  width: 100%; min-height: var(--btn-height); padding: 0 var(--space-5);
+  border-radius: var(--radius-control); font-weight: 800; font-size: 16px;
+  transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
+}
+.btn:active { transform: translateY(var(--press-depth)); box-shadow: 0 0 0 transparent; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-ink { background: var(--color-inverse-surface); color: var(--color-text-inverse); box-shadow: 0 var(--press-depth) 0 var(--ink-950); }
+.btn-peak { background: var(--color-peak); color: var(--color-text-inverse); box-shadow: 0 var(--press-depth) 0 var(--color-peak-strong); }
+.btn-coral { background: var(--color-boss); color: var(--color-text-inverse); box-shadow: 0 var(--press-depth) 0 var(--color-boss-strong); }
+.btn-ghost { background: var(--color-surface); border: 2px solid var(--color-border-strong); box-shadow: 0 var(--press-depth) 0 var(--color-border-strong); }
+.btn.pulse { animation: nudge 1.6s var(--motion-ease) infinite; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px;
+  border-radius: var(--radius-chip); border: 2px solid var(--color-border-strong);
+  background: var(--color-surface); font-weight: 700; font-size: 14px;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"] { background: var(--color-inverse-surface); border-color: var(--color-inverse-surface); color: var(--color-text-inverse); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+.switch-row:first-of-type { border-top: 0; }
+.switch-row .sw-text { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.switch-row .sw-text b { display: block; font-size: 15px; }
+.switch-row .sw-text span { display: block; font-size: 13px; color: var(--color-text-muted); }
+.switch { flex: none; width: 52px; height: 32px; border-radius: var(--radius-chip); background: var(--color-border-strong); position: relative; transition: background-color var(--motion-base) var(--motion-ease); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--color-surface); box-shadow: 0 2px 4px var(--shade-ink-16); transition: transform var(--motion-base) var(--motion-ease); }
+.switch[aria-checked="true"] { background: var(--color-peak); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+.ic-tile { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--color-surface-sunken); }
+.ic-tile.peak { background: var(--color-peak-soft); color: var(--color-peak-strong); }
+.ic-tile.focus { background: var(--color-focus-soft); color: var(--color-focus-strong); }
+.ic-tile.calm { background: var(--color-calm-soft); color: var(--color-calm-strong); }
+.ic-tile.boss { background: var(--color-boss-soft); color: var(--color-boss-strong); }
+
+/* =====================================================================
+   5. WELCOME + CHECK-IN
+   ===================================================================== */
+.welcome { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: var(--space-6); padding: var(--space-4) var(--space-2); }
+.w-mark { width: 112px; height: 112px; margin: 0 auto; }
+.w-mark rect { transform-box: fill-box; transform-origin: center; animation: stackIn .7s var(--motion-ease) both; }
+.w-mark .l2 { animation-delay: .12s; }
+.w-mark .l1 { animation-delay: .24s; }
+.welcome h1 { text-align: center; font-size: 44px; font-weight: 900; letter-spacing: -.04em; }
+.welcome .tagline { text-align: center; }
+.w-points { display: grid; gap: var(--space-2); }
+.w-point { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-control); background: var(--color-surface); border: 2px solid var(--color-border); font-weight: 600; font-size: 15px; }
+.btn-google { background: var(--color-surface); border: 2px solid var(--color-text); box-shadow: 0 var(--press-depth) 0 var(--color-text); }
+.g-logo { width: 20px; height: 20px; }
+.g-logo .gb { fill: var(--google-blue); } .g-logo .gg { fill: var(--google-green); } .g-logo .gy { fill: var(--google-yellow); } .g-logo .gr { fill: var(--google-red); }
+.fine { text-align: center; font-size: 13px; color: var(--color-text-muted); }
+.ci-head { margin-bottom: var(--space-4); }
+.ci-head h1 { font-size: 28px; font-weight: 900; letter-spacing: -.03em; }
+.slider { margin-bottom: var(--space-4); }
+.slider-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-weight: 700; }
+.slider-val { min-width: 54px; text-align: center; padding: 2px 10px; border-radius: var(--radius-chip); background: var(--color-inverse-surface); color: var(--color-text-inverse); font-weight: 800; font-size: 14px; }
+input[type="range"] { width: 100%; height: 30px; accent-color: var(--color-text); cursor: pointer; }
+.slider-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-muted); }
+.field-label { display: block; font-weight: 800; margin: var(--space-2) 0 var(--space-2); }
+.time-select {
+  height: 44px; padding: 0 var(--space-3); border-radius: 12px; border: 2px solid var(--color-border-strong);
+  background: var(--color-surface); font-weight: 700;
+}
+
+/* =====================================================================
+   6. HOME (tagline, HUD, curve, lane, insights, actions, timeline)
+   ===================================================================== */
+.tagline { font-size: var(--tagline-size); font-weight: 800; letter-spacing: -.01em; margin-bottom: var(--space-3); color: var(--color-text); }
+.hud { display: flex; align-items: center; gap: var(--space-3); background: var(--color-inverse-surface); color: var(--color-text-inverse); }
+.lv-badge { flex: none; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--color-focus); color: var(--ink-950); font-weight: 900; font-size: 16px; box-shadow: 0 4px 0 var(--color-focus-strong); transform: rotate(-4deg); }
+.hud-mid { flex: 1; min-width: 0; }
+.hud-name { font-weight: 800; font-size: 16px; }
+.xp-track { margin: 6px 0 var(--space-1); height: 12px; border-radius: var(--radius-chip); background: var(--shade-white-10); overflow: hidden; }
+.xp-fill { height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-peak), var(--color-focus)); transform-origin: left center; transition: transform var(--motion-slow) var(--motion-ease); }
+.hud-xp { font-size: 13px; color: var(--shade-white-60); }
+.streak { flex: none; display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border-radius: 14px; background: var(--shade-white-10); }
+.streak .ic { color: var(--color-boss); width: 22px; height: 22px; }
+.streak b { font-size: 18px; line-height: 1; }
+.streak span { font-size: 11px; color: var(--shade-white-60); }
+.ci-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-3); }
+.ci-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-chip); background: var(--color-surface-sunken); }
+.ci-pill.warn { background: var(--color-boss-soft); color: var(--color-boss-strong); }
+.chart-wrap { position: relative; }
+.chart { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .z-peak { fill: var(--color-peak); opacity: .9; }
+.chart .z-focus { fill: var(--color-focus); opacity: .85; }
+.chart .z-calm { fill: var(--color-calm); opacity: .55; }
+.chart .grid { stroke: var(--color-border); stroke-width: 1; }
+.chart .thresh { stroke: var(--color-text-faint); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .curve { fill: none; stroke: var(--color-text); stroke-width: 2.6; stroke-linejoin: round; }
+.chart .axis { font-size: 9px; fill: var(--color-text-muted); font-weight: 600; }
+.chart .tlabel { font-size: 8px; fill: var(--color-text-faint); font-weight: 700; }
+.chart .mk { fill: var(--color-surface); stroke: var(--color-text); stroke-width: 2; }
+.chart .mk-label { font-size: 9.5px; font-weight: 800; fill: var(--color-text); }
+.chart .mk-pill { fill: var(--color-surface); stroke: var(--color-border-strong); stroke-width: 1; }
+.chart .now-line { stroke: var(--color-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart .now-pill { fill: var(--color-inverse-surface); }
+.chart .now-text { fill: var(--color-text-inverse); font-size: 9px; font-weight: 800; }
+.chart .crash-zone { fill: url(#hatch); }
+.chart .crash-edge { fill: var(--color-boss); opacity: .14; }
+.chart .crash-text { fill: var(--color-boss-strong); font-size: 9px; font-weight: 800; }
+.chart .hatch-line { stroke: var(--color-boss); stroke-width: 1.4; opacity: .5; }
+.lane { position: relative; height: 24px; margin-top: var(--space-1); border-radius: 8px; background: var(--color-surface-sunken); }
+.lane-b { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: var(--color-text); }
+.lane-b.light { background: var(--color-calm-strong); }
+.lane-b.errand { background: var(--color-focus-strong); }
+.lane-b.recovery, .lane-b.rest { background: var(--color-boss-line); }
+.lane-b.break { background: var(--color-border-strong); }
+.lane-b.boss { background: var(--color-boss); box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-boss); z-index: 1; }
+.lane-b.done { opacity: .35; }
+.lane-b.warn { background: repeating-linear-gradient(45deg, var(--color-text) 0 4px, var(--color-focus) 4px 8px); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-3) 0 0; font-size: 12px; font-weight: 700; color: var(--color-text-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.legend .lp { background: var(--color-peak); } .legend .lf { background: var(--color-focus); } .legend .lc { background: var(--color-calm); } .legend .lb { background: var(--color-boss); }
+.insights { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.insight { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 14px; font-weight: 500; }
+.insight .ic-tile { width: 32px; height: 32px; border-radius: 10px; }
+.insight .ic { width: 17px; height: 17px; }
+.insight p { padding-top: 5px; }
+.actions { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.crash-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: stretch; }
+.crash-row .btn { font-size: 17px; }
+.time-pick { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: var(--space-1) 10px; border-radius: var(--radius-control); border: 2px solid var(--color-border-strong); background: var(--color-surface); font-size: 11px; font-weight: 700; color: var(--color-text-muted); }
+.time-pick select { border: 0; background: transparent; font-size: 16px; font-weight: 800; color: var(--color-text); cursor: pointer; }
+.banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: var(--color-boss-soft); color: var(--color-boss-strong); font-weight: 700; font-size: 14px; margin-bottom: var(--space-4); }
+.banner.calm { background: var(--color-calm-soft); color: var(--color-text); }
+.changelog { border: 2px solid var(--color-boss); }
+.changelog ol { list-style: none; display: grid; gap: var(--space-2); }
+.changelog li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 14px; }
+.changelog li b { display: block; font-weight: 700; }
+.changelog li span { display: block; font-size: 13px; color: var(--color-text-muted); }
+.timeline { display: grid; gap: var(--space-2); }
+.tl { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: var(--space-2); align-items: stretch; }
+.tl-time { display: flex; flex-direction: column; align-items: flex-end; padding-top: var(--space-3); font-size: 13px; font-weight: 800; }
+.tl-time span { font-size: 12px; font-weight: 600; color: var(--color-text-faint); }
+.block {
+  position: relative; display: flex; gap: var(--space-3); align-items: flex-start;
+  padding: var(--space-3) var(--space-3) var(--space-3) 18px; border-radius: var(--radius-control);
+  background: var(--color-surface); border: 2px solid var(--color-border); overflow: hidden;
+}
+.block::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--color-calm); }
+.block.z-peak::before { background: var(--color-peak); }
+.block.z-focus::before { background: var(--color-focus); }
+.block.z-calm::before { background: var(--color-calm); }
+.block.boss { border: 2px solid var(--color-boss); background: linear-gradient(135deg, var(--color-boss-soft), var(--color-surface) 60%); box-shadow: 0 4px 0 var(--color-boss-line); }
+.block.recovery, .block.rest { border: 2px dashed var(--color-boss-line); background: var(--color-boss-soft); }
+.block.recovery::before, .block.rest::before { background: var(--color-boss); }
+.block.break { border-style: dashed; background: var(--color-surface-sunken); padding-top: var(--space-2); padding-bottom: var(--space-2); }
+.block.done .b-name { text-decoration: line-through; color: var(--color-text-muted); }
+.block.done { background: var(--color-surface-sunken); }
+.block.moved { animation: flash 1.6s var(--motion-ease) 1; }
+.b-main { flex: 1; min-width: 0; }
+.b-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.b-meta { font-size: 12px; color: var(--color-text-muted); font-weight: 600; margin-top: 2px; display: flex; flex-wrap: wrap; gap: var(--space-1) 10px; }
+.b-reason { font-size: 13px; margin-top: var(--space-1); font-weight: 600; }
+.b-warn { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--color-focus-strong); }
+.b-moved { margin-top: var(--space-1); font-size: 12px; font-weight: 700; color: var(--color-boss-strong); }
+.boss-tag { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-chip); background: var(--color-boss); color: var(--color-text-inverse); font-size: 11px; font-weight: 900; }
+.boss-tag .ic { width: 12px; height: 12px; stroke-width: 2.6; }
+.xp-pill { flex: none; align-self: center; font-size: 12px; font-weight: 900; padding: var(--space-1) var(--space-2); border-radius: var(--radius-chip); background: var(--color-peak-soft); color: var(--color-peak-strong); }
+.xp-pill.mid { background: var(--color-focus-soft); color: var(--color-focus-strong); }
+.xp-pill.low { background: var(--color-calm-soft); color: var(--color-calm-strong); }
+.check {
+  flex: none; width: 30px; height: 30px; border-radius: 10px; border: 2.5px solid var(--color-border-strong);
+  display: grid; place-items: center; background: var(--color-surface); color: transparent;
+  transition: transform var(--motion-fast) var(--motion-ease), background-color var(--motion-base) var(--motion-ease);
+}
+.check:active { transform: scale(.88); }
+.check[aria-checked="true"] { background: var(--color-peak); border-color: var(--color-peak-strong); color: var(--color-text-inverse); }
+.check .ic { width: 18px; height: 18px; stroke-width: 3; }
+.empty { text-align: center; padding: var(--space-6) var(--space-3); }
+.empty .ic-tile { margin: 0 auto var(--space-3); width: 52px; height: 52px; border-radius: 16px; }
+.empty b { display: block; font-size: 16px; margin-bottom: var(--space-1); }
+.empty p { color: var(--color-text-muted); font-size: 14px; margin-bottom: var(--space-4); }
+.tomorrow { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 2px dashed var(--color-border); }
+.tomorrow h3 { font-size: 14px; font-weight: 800; margin-bottom: var(--space-2); }
+.tomorrow li { list-style: none; font-size: 14px; display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) 0; }
+.tomorrow li span { color: var(--color-text-muted); font-size: 13px; text-align: right; }
+.knows { background: var(--color-inverse-surface); color: var(--color-text-inverse); font-size: var(--knows-size); }
+.knows .card-head h2 { color: var(--color-text-inverse); }
+.knows dl { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.knows .k-row { display: grid; grid-template-columns: 34px 82px minmax(0, 1fr); gap: var(--space-2); align-items: center; padding: var(--space-2); border-radius: 12px; background: var(--shade-white-10); }
+.knows .k-row .ic { color: var(--color-focus); justify-self: center; }
+.knows dt { font-weight: 800; }
+.knows dd { font-weight: 500; color: var(--color-text-inverse); }
+.mini-stacky { width: 40px; height: 40px; flex: none; }
+.compare { font-size: var(--compare-size); padding: 0; overflow: hidden; }
+.compare h2 { padding: var(--space-4) var(--space-4) var(--space-2); font-size: 18px; font-weight: 800; }
+.cmp-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); }
+.cmp-grid > div { padding: 10px var(--space-3); border-top: 1px solid var(--color-border); }
+.cmp-grid .cmp-h { font-weight: 900; border-top: 0; }
+.cmp-grid .cmp-label { font-weight: 800; color: var(--color-text-muted); }
+.cmp-grid .cmp-them { color: var(--color-text-muted); }
+.cmp-grid .cmp-us { background: var(--color-peak-soft); font-weight: 800; color: var(--color-text); }
+.foot { text-align: center; font-size: 12px; color: var(--color-text-muted); padding: var(--space-2) var(--space-4) var(--space-4); font-weight: 600; }
+
+/* =====================================================================
+   7. QUESTS
+   ===================================================================== */
+.quest { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+.quest:first-child { border-top: 0; }
+.quest .q-main { flex: 1; min-width: 0; }
+.quest .q-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.quest.done .q-name { text-decoration: line-through; color: var(--color-text-muted); }
+.quest .q-meta { font-size: 12px; color: var(--color-text-muted); font-weight: 600; display: flex; flex-wrap: wrap; gap: var(--space-1) 10px; margin-top: 2px; }
+.q-xp { text-align: right; flex: none; }
+.q-xp b { display: block; font-size: 15px; font-weight: 900; color: var(--color-peak-strong); }
+.q-xp span { font-size: 11px; color: var(--color-text-muted); font-weight: 600; }
+.icon-btn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--color-text-faint); flex: none; transition: transform var(--motion-fast) var(--motion-ease); }
+.icon-btn:active { transform: scale(.9); }
+.type-tag { font-size: 11px; font-weight: 800; padding: 2px var(--space-2); border-radius: var(--radius-chip); }
+.type-tag.deep { background: var(--color-inverse-surface); color: var(--color-text-inverse); }
+.type-tag.light { background: var(--color-calm-soft); color: var(--color-calm-strong); }
+.type-tag.errand { background: var(--color-focus-soft); color: var(--color-focus-strong); }
+.form-grid { display: grid; gap: var(--space-3); }
+.form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
+.input {
+  width: 100%; height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--color-border-strong);
+  background: var(--color-surface); font-weight: 600;
+}
+.input-label { display: block; font-size: 13px; font-weight: 800; margin-bottom: var(--space-1); }
+.form-err { color: var(--color-boss-strong); font-size: 13px; font-weight: 700; min-height: 18px; }
+.q-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-bottom: var(--space-4); }
+.q-stat { background: var(--color-surface); border-radius: var(--radius-control); padding: var(--space-3); box-shadow: var(--shadow-card); }
+.q-stat b { display: block; font-size: 22px; font-weight: 900; }
+.q-stat span { font-size: 12px; color: var(--color-text-muted); font-weight: 700; }
+
+/* =====================================================================
+   8. CALL (Stacky voice agent)
+   ===================================================================== */
+.call { min-height: 100%; border-radius: 24px; padding: var(--space-5) var(--space-4); background: linear-gradient(180deg, var(--color-inverse-surface), var(--color-inverse-raised)); color: var(--color-text-inverse); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.call-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--shade-white-60); }
+.call-top .on-call { display: inline-flex; align-items: center; gap: 6px; color: var(--color-peak); }
+.call-top .on-call i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-peak); animation: blink 1.2s infinite; }
+.call-timer { font-weight: 800; color: var(--color-text-inverse); font-size: 15px; }
+.avatar-wrap { position: relative; width: 150px; height: 150px; margin: var(--space-2) 0; display: grid; place-items: center; }
+.ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--shade-green-50); opacity: 0; }
+.call.live .ring { animation: ring 2.6s var(--motion-ease) infinite; }
+.call.live .ring.r2 { animation-delay: .85s; }
+.call.live .ring.r3 { animation-delay: 1.7s; }
+.call.speaking .ring { animation-duration: 1.3s; border-color: var(--color-focus); }
+.call.listening .ring { border-color: var(--color-peak); }
+.avatar { position: relative; width: 116px; height: 116px; border-radius: 50%; background: var(--color-inverse-raised); border: 3px solid var(--shade-white-18); display: grid; place-items: center; }
+.call.speaking .avatar svg { animation: bob .5s ease-in-out infinite alternate; }
+.stacky { width: 84px; height: 84px; }
+.stacky .s1 { fill: var(--color-peak); } .stacky .s2 { fill: var(--color-focus); } .stacky .s3 { fill: var(--color-calm); }
+.stacky .eye { fill: var(--color-surface); } .stacky .pupil { fill: var(--ink-950); }
+.stacky .smile { fill: none; stroke: var(--ink-950); stroke-width: 3; stroke-linecap: round; }
+.call h2 { font-size: 26px; font-weight: 900; }
+.call-status { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--shade-white-60); min-height: 22px; text-align: center; }
+.call-status.listen { color: var(--color-peak); }
+.call-status.listen .ic { animation: blink 1s infinite; }
+.mic-off { align-self: stretch; display: flex; gap: var(--space-2); align-items: center; justify-content: center; padding: var(--space-2) var(--space-3); border-radius: 12px; background: var(--shade-white-10); color: var(--color-focus); font-weight: 800; font-size: 14px; }
+.transcript { align-self: stretch; flex: 1; min-height: 140px; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1); scroll-behavior: smooth; }
+.bub { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 15px; font-weight: 500; line-height: 1.4; animation: bubIn .35s var(--motion-ease) both; }
+.bub.stacky-b { align-self: flex-start; background: var(--shade-white-10); border-bottom-left-radius: 6px; }
+.bub.me { align-self: flex-end; background: var(--color-peak); color: var(--ink-950); font-weight: 700; border-bottom-right-radius: 6px; }
+.bub.interim { opacity: .6; font-style: normal; }
+.call .chips { justify-content: center; align-self: stretch; }
+.call .chip { background: var(--shade-white-10); border-color: var(--shade-white-18); color: var(--color-text-inverse); min-height: 44px; font-size: 15px; }
+.call .chip:hover { border-color: var(--color-peak); }
+.end-btn { display: inline-flex; align-items: center; gap: var(--space-2); height: 56px; padding: 0 28px; border-radius: var(--radius-chip); background: var(--color-boss); color: var(--color-text-inverse); font-weight: 900; box-shadow: 0 var(--press-depth) 0 var(--color-boss-strong); transition: transform var(--motion-fast) var(--motion-ease); }
+.end-btn:active { transform: translateY(var(--press-depth)); box-shadow: none; }
+.end-btn .ic { transform: rotate(135deg); }
+.call-cta { width: 100%; display: grid; gap: var(--space-3); }
+.call-knows { align-self: stretch; display: grid; gap: 6px; }
+.call-knows div { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); border-radius: 12px; background: var(--shade-white-10); font-size: 14px; font-weight: 600; }
+.call-knows .ic { color: var(--color-focus); width: 18px; height: 18px; }
+.call-note { font-size: 13px; color: var(--shade-white-60); text-align: center; }
+
+/* =====================================================================
+   9. BADGES + SETTINGS
+   ===================================================================== */
+.lv-card { text-align: center; }
+.lv-big { width: 84px; height: 84px; margin: 0 auto var(--space-3); border-radius: 26px; display: grid; place-items: center; background: var(--color-focus); font-size: 26px; font-weight: 900; color: var(--ink-950); box-shadow: 0 6px 0 var(--color-focus-strong); transform: rotate(-4deg); }
+.lv-card .xp-track { background: var(--color-surface-sunken); height: 14px; }
+.ladder { list-style: none; display: grid; gap: 6px; margin-top: var(--space-4); text-align: left; }
+.ladder li { display: flex; justify-content: space-between; padding: var(--space-2) var(--space-3); border-radius: 12px; font-size: 14px; font-weight: 700; background: var(--color-surface-sunken); color: var(--color-text-muted); }
+.ladder li.on { background: var(--color-peak-soft); color: var(--color-text); }
+.ladder li.cur { background: var(--color-inverse-surface); color: var(--color-text-inverse); }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.cal .dow { font-size: 11px; font-weight: 800; color: var(--color-text-faint); }
+.cal .d { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--color-surface-sunken); color: var(--color-text-muted); }
+.cal .d.on { background: var(--color-boss); color: var(--color-text-inverse); box-shadow: 0 3px 0 var(--color-boss-strong); }
+.cal .d.today { outline: 2.5px solid var(--color-text); outline-offset: 1px; }
+.cal .d.future { opacity: .4; }
+.badge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.badge { text-align: center; padding: var(--space-4) var(--space-3); border-radius: var(--radius-card); background: var(--color-surface); border: 2px solid var(--color-border); }
+.badge .b-ic { width: 60px; height: 60px; margin: 0 auto var(--space-2); border-radius: 50%; display: grid; place-items: center; background: var(--color-focus-soft); color: var(--color-focus-strong); border: 3px solid var(--color-focus); }
+.badge .b-ic .ic { width: 28px; height: 28px; }
+.badge b { display: block; font-size: 15px; }
+.badge span { display: block; font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+.badge.got { border-color: var(--color-focus); box-shadow: 0 4px 0 var(--color-focus); }
+.badge.locked { opacity: .5; filter: grayscale(1); }
+.badge .lock-note { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: 6px; font-size: 11px; font-weight: 800; color: var(--color-text-muted); }
+.pro-tag { display: inline-block; padding: 1px var(--space-2); border-radius: var(--radius-chip); background: var(--color-inverse-surface); color: var(--color-text-inverse); font-size: 11px; font-weight: 900; }
+.profile { display: flex; align-items: center; gap: var(--space-3); }
+.avatar-a { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; background: var(--color-focus); font-size: 24px; font-weight: 900; color: var(--ink-950); box-shadow: 0 4px 0 var(--color-focus-strong); }
+.profile b { font-size: 18px; display: block; }
+.conn { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-2); }
+.conn b { display: block; }
+.ok-text { color: var(--color-peak-strong); font-size: 13px; font-weight: 800; }
+.plans { display: grid; gap: var(--space-3); }
+.plan { position: relative; padding: var(--space-4); border-radius: var(--radius-card); border: 2px solid var(--color-border); background: var(--color-surface); }
+.plan.current { border-color: var(--color-text); box-shadow: 0 4px 0 var(--color-text); }
+.plan.pro { border-color: var(--color-boss); background: linear-gradient(160deg, var(--color-boss-soft), var(--color-surface) 55%); }
+.plan-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-2); }
+.plan h3 { font-size: 20px; font-weight: 900; }
+.price { font-size: 30px; font-weight: 900; letter-spacing: -.03em; }
+.price small { font-size: 14px; font-weight: 700; color: var(--color-text-muted); letter-spacing: 0; }
+.plan-tag { font-size: 12px; font-weight: 900; padding: var(--space-1) 10px; border-radius: var(--radius-chip); background: var(--color-inverse-surface); color: var(--color-text-inverse); }
+.plan-tag.student { background: var(--color-boss); }
+.plan ul { list-style: none; display: grid; gap: 6px; margin: var(--space-3) 0; }
+.plan li { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 14px; font-weight: 600; }
+.plan li .ic { color: var(--color-peak-strong); width: 18px; height: 18px; margin-top: 1px; }
+
+/* =====================================================================
+   10. FEEDBACK LAYER (toasts, floating XP, modals, confetti)
+   ===================================================================== */
+#toasts { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); width: min(380px, 92vw); display: grid; gap: var(--space-2); z-index: 80; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 14px; border-radius: 16px; background: var(--color-inverse-surface); color: var(--color-text-inverse); box-shadow: var(--shadow-raised); font-size: 14px; font-weight: 600; animation: toastIn .4s var(--motion-ease) both; }
+.toast.out { animation: toastOut .4s var(--motion-ease) forwards; }
+.toast b { display: block; font-weight: 800; }
+.toast .t-ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--color-focus); color: var(--ink-950); }
+.toast.badge-t { background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-focus); }
+.xp-float { position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -50%); text-align: center; animation: floatUp 1.6s var(--motion-ease) forwards; }
+.xp-float b { display: block; font-size: 26px; font-weight: 900; color: var(--color-peak-strong); text-shadow: 0 2px 0 var(--color-surface), 0 0 12px var(--color-surface); }
+.xp-float span { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px var(--space-2); border-radius: var(--radius-chip); background: var(--color-inverse-surface); color: var(--color-text-inverse); }
+.xp-float.boss b { color: var(--color-boss); font-size: 32px; }
+#overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--shade-ink-55); padding: var(--space-5); overflow: hidden; }
+#overlay[hidden] { display: none; }
+.modal { position: relative; z-index: 2; width: min(360px, 100%); background: var(--color-surface); border-radius: 28px; padding: var(--space-6); text-align: center; box-shadow: var(--shadow-raised); border: 2px solid var(--color-text); animation: pop .5s var(--motion-ease) both; }
+.modal .lv-big { width: 96px; height: 96px; font-size: 30px; }
+.modal h2 { font-size: 26px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 6px; }
+.modal p { color: var(--color-text-muted); margin-bottom: var(--space-5); font-weight: 600; }
+.modal .big-num { font-size: 44px; font-weight: 900; color: var(--color-peak-strong); letter-spacing: -.03em; margin-bottom: var(--space-1); }
+.confetti { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fall linear forwards; }
+.confetti .c0 { background: var(--color-peak); } .confetti .c1 { background: var(--color-focus); } .confetti .c2 { background: var(--color-boss); } .confetti .c3 { background: var(--color-calm); } .confetti .c4 { background: var(--color-text); }
+noscript { display: block; padding: var(--space-6); text-align: center; font-weight: 700; }
+
+/* =====================================================================
+   11. PITCH VIEW (projector readability)
+   ===================================================================== */
+body.pitch { --app-width: 520px; --tagline-size: 26px; --knows-size: 18px; --compare-size: 16px; }
+body.pitch .tagline { line-height: 1.15; margin-bottom: var(--space-4); }
+body.pitch .knows .card-head h2, body.pitch .compare h2 { font-size: 24px; }
+body.pitch .knows .k-row { grid-template-columns: 40px 100px minmax(0, 1fr); padding: var(--space-3); }
+body.pitch .cmp-grid > div { padding: 14px var(--space-3); }
+
+/* =====================================================================
+   12. MOTION (transform and opacity only)
+   ===================================================================== */
+@keyframes blink { 50% { opacity: .25; } }
+@keyframes ring { 0% { transform: scale(.78); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes bubIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-14px) scale(.96); } }
+@keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); } 15% { opacity: 1; transform: translate(-50%, -80%) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -260%) scale(1); } }
+@keyframes pop { from { opacity: 0; transform: scale(.85) translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes fall { to { transform: translateY(110vh) rotate(var(--r, 540deg)); } }
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+@keyframes flash { 0% { transform: scale(1.03); box-shadow: 0 0 0 4px var(--color-boss-line); } 100% { transform: none; } }
+@keyframes stackIn { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* =====================================================================
+   13. RESPONSIVE (real phones get the full screen)
+   ===================================================================== */
+@media (max-width: 500px) {
+  .stage { padding: 0; }
+  .app { max-width: none; height: 100dvh; border-radius: 0; border: 0; }
+  body.pitch { --app-width: 100%; }
+}
+</style>
+</head>
+<body>
+<noscript>ReStack needs JavaScript to run. Open this file in Chrome with scripting on.</noscript>
+<div class="stage">
+  <div class="app" id="app">
+    <header class="topbar" id="topbar"></header>
+    <main class="view" id="view" tabindex="-1"></main>
+    <nav class="tabbar" id="tabbar" aria-label="Main" hidden></nav>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="overlay" hidden></div>
+
+<script>
+/* =====================================================================
+ * [INPUT]: depends on webkitSpeechRecognition + speechSynthesis (Web Speech API, Chrome);
+ *          depends on Inter from the Google Fonts CDN; no other dependency
+ * [OUTPUT]: the whole ReStack app: state, energy model, auto-scheduler, crash re-plan,
+ *           gamification, Stacky voice agent and every view
+ * [POS]: the sole runtime file of restack/; README.md explains it, PLAN.md records decisions
+ * [PROTOCOL]: Update this header on change, then check CLAUDE.md
+ * ===================================================================== */
+'use strict';
+
+/* ---------------------------------------------------------------------
+ * 1. CONSTANTS
+ * ------------------------------------------------------------------- */
+const DAY_START = 7 * 60;          // curve and timeline start, minutes from midnight
+const DAY_END = 23 * 60;           // curve and timeline end
+const STEP = 10;                   // curve sample + scheduling grid, minutes
+const BUFFER = 10;                 // free gap kept between blocks
+const PLAN_FROM = 8 * 60;          // the greedy auto-schedule starts here
+const PEAK_MIN = 75;               // zone thresholds on the 0-100 energy scale
+const FOCUS_MIN = 50;
+const LIGHT_LATEST_END = 21 * 60 + 30;
+const CRASH_LEN = 90;              // a crash flattens energy for this long
+const RECOVERY_LEN = 30;           // the inserted recovery break
+const SPLIT_BREAK = 15;            // break between two halves of a split deep task
+const LATE_CRASH = 19 * 60;        // from here a crash defers heavy work to tomorrow
+const BOSS_BONUS = 200;
+
+const LEVELS = [
+  { n: 1, name: 'Warm-up', min: 0 },
+  { n: 2, name: 'Getting Rhythm', min: 100 },
+  { n: 3, name: 'In the Zone', min: 200 },
+  { n: 4, name: 'Flow State', min: 450 },
+  { n: 5, name: 'Energy Master', min: 800 },
+];
+const BADGES = [
+  { id: 'firstPlan', icon: 'map', name: 'First Plan', desc: 'Auto-schedule your first day' },
+  { id: 'peakMaster', icon: 'bolt', name: 'Peak Master', desc: 'Beat the BOSS inside a Peak zone' },
+  { id: 'crashSurvivor', icon: 'buoy', name: 'Crash Survivor', desc: 'Use the live crash re-plan' },
+  { id: 'earlyBird', icon: 'sunrise', name: 'Early Bird', desc: 'Build a day before 09:00' },
+];
+const PRO_BADGES = [
+  { icon: 'crown', name: 'Boss Slayer', desc: 'Beat 10 bosses' },
+  { icon: 'flame', name: 'Month of Fire', desc: '30-day streak' },
+  { icon: 'moon', name: 'Night Owl', desc: 'Win an evening second wind' },
+  { icon: 'heart', name: 'Zen Week', desc: '7 days without a crash' },
+];
+const TYPE_LABEL = { deep: 'Deep work', light: 'Light task', errand: 'Errand' };
+const HEALTH = [
+  { key: 'adhd', label: 'ADHD meds', icon: 'pill', hint: 'Focus boost for 3 hours, starting 1 hour from now' },
+  { key: 'migraine', label: 'Migraine today', icon: 'migraine', hint: 'Caps energy at 70 and widens calm zones' },
+  { key: 'sick', label: 'Sick day', icon: 'thermo', hint: 'Rest mode: light tasks and recovery blocks only' },
+  { key: 'poorSleeper', label: 'Poor sleeper', icon: 'bed', hint: 'Flattens your baseline by 10%' },
+];
+const REST_BLOCKS = [
+  { s: 630, e: 660, label: 'Recovery: fluids and rest' },
+  { s: 780, e: 840, label: 'Recovery nap' },
+  { s: 960, e: 990, label: 'Recovery: gentle stretch' },
+];
+
+/* ---------------------------------------------------------------------
+ * 2. ICONS (inline stroke SVG, one set for the whole app)
+ * ------------------------------------------------------------------- */
+const ICON = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  sword: '<path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M5 13l6 6"/><path d="M3 21l3-3"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  medal: '<circle cx="12" cy="15" r="6"/><path d="M8.5 10 6 3h4l2 4 2-4h4l-2.5 7"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  migraine: '<circle cx="12" cy="12" r="9"/><path d="M13 6.5 10 12h4l-3 5.5"/>',
+  pill: '<path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7z"/><path d="M7 7l7 7"/>',
+  thermo: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+  coffee: '<path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2v3M12 2v3"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  flame: '<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/>',
+  buoy: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
+  sunrise: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  heart: '<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  micoff: '<path d="M3 3l18 18"/><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.8-1"/><path d="M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 10.6 6M12 18v3"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  bed: '<path d="M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3"/><circle cx="7" cy="10" r="1.5"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  play: '<path d="M7 4v16l13-8z"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  stress: '<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
+  scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+};
+const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;
+const LOGO = '<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect class="l3" x="4" y="20" width="24" height="7" rx="3.5"/><rect class="l2" x="7" y="12" width="18" height="7" rx="3.5"/><rect class="l1" x="10" y="4" width="12" height="7" rx="3.5"/></svg>';
+const STACKY = '<svg class="stacky" viewBox="0 0 120 120" aria-hidden="true"><rect class="s3" x="18" y="76" width="84" height="26" rx="13"/><rect class="s2" x="26" y="50" width="68" height="26" rx="13"/><rect class="s1" x="32" y="18" width="56" height="34" rx="17"/><circle class="eye" cx="50" cy="35" r="7"/><circle class="eye" cx="70" cy="35" r="7"/><circle class="pupil" cx="52" cy="36" r="3.2"/><circle class="pupil" cx="72" cy="36" r="3.2"/><path class="smile" d="M50 60q10 8 20 0"/></svg>';
+const GOOGLE_G = '<svg class="g-logo" viewBox="0 0 24 24" aria-hidden="true"><path class="gb" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path class="gg" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path class="gy" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path class="gr" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>';
+
+/* ---------------------------------------------------------------------
+ * 3. UTILITIES
+ * ------------------------------------------------------------------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const pad = n => String(n).padStart(2, '0');
+const fmt = m => `${pad(Math.floor(m / 60))}:${pad(Math.round(m % 60))}`;
+const ceilStep = m => Math.ceil(m / STEP) * STEP;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lcFirst = s => s.charAt(0).toLowerCase() + s.slice(1);
+const ucFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let uidSeq = 100;
+const uid = () => `t${++uidSeq}`;
+
+/** "14:00" -> "2 p.m.", "10:30" -> "10:30 a.m." for spoken output */
+function spokenTime(m) {
+  const h = Math.floor(m / 60), mi = Math.round(m % 60);
+  const h12 = ((h + 11) % 12) + 1, ap = h < 12 ? 'a.m.' : 'p.m.';
+  return mi ? `${h12}:${pad(mi)} ${ap}` : `${h12} ${ap}`;
+}
+
+/* ---------------------------------------------------------------------
+ * 4. STATE
+ * One plain object. Every action mutates it, then calls render().
+ * ------------------------------------------------------------------- */
+function demoTasks() {
+  return [
+    { id: 't1', name: 'Write thesis section', minutes: 90, type: 'deep', done: false, earned: 0 },
+    { id: 't2', name: 'Review lecture notes', minutes: 45, type: 'deep', done: false, earned: 0 },
+    { id: 't3', name: 'Reply to emails', minutes: 30, type: 'light', done: false, earned: 0 },
+    { id: 't4', name: 'Gym', minutes: 60, type: 'errand', done: false, earned: 0 },
+    { id: 't5', name: 'Book flights', minutes: 20, type: 'light', done: false, earned: 0 },
+  ];
+}
+
+function makeState(story, keep = {}) {
+  return {
+    screen: keep.screen || 'welcome',       // welcome | checkin | app
+    tab: 'home',                            // home | quests | call | badges | settings
+    checkin: story
+      ? { sleep: 4, energy: 5, stress: 8, sleptBadly: true, caffeine: false, deadline: true }
+      : { sleep: 7, energy: 6, stress: 4, sleptBadly: false, caffeine: false, deadline: false },
+    health: { adhd: false, migraine: !!story, sick: false, poorSleeper: false },
+    now: 14 * 60,                           // the demo clock
+    tasks: demoTasks(),
+    blocks: [],                             // scheduled timeline blocks
+    deferred: [],                           // { id, reason } moved to tomorrow
+    curve: [], baseCurve: [],               // energy samples every STEP minutes
+    crash: null,                            // { start, end }
+    changelog: [], crashMsg: '', moved: {}, // crash re-plan output
+    dayBuilt: false, scheduled: false,
+    xp: 240, streak: 6, todayXP: 0, badges: {}, dayCleared: false,
+    settings: { notifications: true, gcalImport: true, gcalExport: true },
+    pitch: !!keep.pitch,
+  };
+}
+let state = makeState(false);
+
+const taskById = id => state.tasks.find(t => t.id === id);
+const blocksOf = id => state.blocks.filter(b => b.taskId === id);
+const firstBlock = id => blocksOf(id).sort((a, b) => a.start - b.start)[0] || null;
+const isDeferred = id => state.deferred.some(d => d.id === id);
+
+/** The BOSS is the longest deep task still on today's plan. */
+function bossTask() {
+  const deep = state.tasks.filter(t => t.type === 'deep' && !isDeferred(t.id));
+  return deep.reduce((a, t) => (!a || t.minutes > a.minutes ? t : a), null);
+}
+const isBoss = t => { const b = bossTask(); return !!b && b.id === t.id; };
+
+/* ---------------------------------------------------------------------
+ * 5. ENERGY MODEL
+ * Circadian baseline (wake rise, ~10:00 peak, ~14:00 dip, ~16:30 lift,
+ * ~19:00 second wind, decline after 21:00) shaped by the check-in.
+ * ------------------------------------------------------------------- */
+const gauss = (x, mu, s) => Math.exp(-((x - mu) ** 2) / (2 * s * s));
+const ramp = (t, a, b, edge = 15) => clamp((t - a) / edge, 0, 1) * clamp((b - t) / edge, 0, 1);
+const sleepShift = () => Math.max(0, 7 - state.checkin.sleep) * 10;   // poor sleep pushes the peak later
+
+function energyAt(t) {
+  const c = state.checkin, h = state.health;
+  const peakAt = 600 + sleepShift();
+  const narrow = 1 - (c.stress - 1) * 0.03;                 // stress narrows the focus windows
+  let peakAmp = 42, eveAmp = 25, aftAmp = 20, dipAmp = 20;
+  if (c.sleptBadly) { peakAmp *= 0.75; eveAmp *= 0.92; dipAmp *= 1.3; }
+  if (c.caffeine) dipAmp *= 1.2;                            // caffeine: slightly deeper dip later
+  if (h.poorSleeper) { peakAmp *= 0.9; eveAmp *= 0.9; aftAmp *= 0.9; dipAmp *= 0.9; }
+  const base = 44 - Math.max(0, c.stress - 5) * 0.8;
+  let e = base
+    + peakAmp * gauss(t, peakAt, 80 * narrow)
+    - dipAmp * gauss(t, 840, h.migraine ? 60 : 48)          // migraine widens the calm dip
+    + aftAmp * gauss(t, 990, 44 * narrow)
+    + eveAmp * gauss(t, 1145, 66 * narrow);
+  if (t > 1260) e -= (t - 1260) / 120 * 30;                 // decline after 21:00
+  e = 22 + (e - 22) * (0.8 + 0.02 * c.sleep);               // sleep quality scales height
+  const start = 15 + c.energy * 5, w = Math.exp(-(t - DAY_START) / 45);
+  e = w * start + (1 - w) * e;                              // energy on waking sets the start
+  if (c.caffeine) e += 10 * ramp(t, DAY_START - 15, DAY_START + 180);
+  if (h.adhd) e += 12 * ramp(t, state.now + 60, state.now + 240, 20);
+  if (h.migraine) e = Math.min(e - 2, 70);
+  if (h.sick) e = Math.min(e * 0.8, 49);                    // rest mode: capped at 50
+  return clamp(e, 12, 100);
+}
+
+function rebuildCurve() {
+  const base = [];
+  for (let t = DAY_START; t <= DAY_END; t += STEP) base.push(energyAt(t));
+  state.baseCurve = base;
+  state.curve = base.map((e, i) => {
+    const t = DAY_START + i * STEP;
+    return state.crash && t >= state.crash.start && t < state.crash.end ? Math.min(e, 22) : e;
+  });
+}
+
+const zoneOf = e => (e >= PEAK_MIN ? 'peak' : e >= FOCUS_MIN ? 'focus' : 'calm');
+const energy = t => state.curve[clamp(Math.round((t - DAY_START) / STEP), 0, state.curve.length - 1)];
+
+/** min / max / average energy over [s, s + d) on the STEP grid */
+function stats(s, d) {
+  let min = 101, max = -1, sum = 0, n = 0, maxT = s;
+  for (let t = s; t < s + d; t += STEP) {
+    const e = energy(t);
+    sum += e; n++;
+    if (e < min) min = e;
+    if (e > max) { max = e; maxT = t; }
+  }
+  return { min, max, avg: n ? sum / n : 0, maxT };
+}
+
+/** Peak and dip of the un-crashed curve, used for reasons and copy. */
+function peakDip() {
+  let peak = { t: DAY_START, e: -1 }, dip = { t: 840, e: 101 };
+  state.baseCurve.forEach((e, i) => {
+    const t = DAY_START + i * STEP;
+    if (t >= 480 && t <= 1260 && e > peak.e) peak = { t, e };
+    if (t >= 720 && t <= 1020 && e < dip.e) dip = { t, e };
+  });
+  return { peak, dip };
+}
+
+/* ---------------------------------------------------------------------
+ * 6. SCHEDULER
+ * Greedy placement on a 10-minute grid with 10-minute buffers.
+ * Auto-schedule: deep tasks take the highest-energy Peak/Focus windows,
+ * light tasks park in calm dips, errands go anywhere free.
+ * Crash re-plan: the same rules, earliest-first, after a recovery break.
+ * ------------------------------------------------------------------- */
+const overlaps = (blocks, s, e, buffer = BUFFER) => blocks.some(b => s < b.end + buffer && e + buffer > b.start);
+
+function windows(d, from, blocks, to = DAY_END) {
+  const out = [];
+  for (let s = ceilStep(from); s + d <= to; s += STEP) {
+    if (!overlaps(blocks, s, s + d)) out.push({ s, st: stats(s, d) });
+  }
+  return out;
+}
+const best = list => list.reduce((a, w) => (!a || w.st.avg > a.st.avg ? w : a), null);
+
+function taskBlock(task, s, d, reason, extra = {}) {
+  return { id: `b-${task.id}`, kind: 'task', taskId: task.id, start: s, end: s + d, reason, ...extra };
+}
+
+function deepReason(w, d, ctx) {
+  const evening = w.s >= 17 * 60;
+  if (ctx.mode === 'replan') return evening ? 'Next focus window: your evening second wind' : `Next focus window at ${fmt(w.s)}`;
+  if (w.s <= ctx.peak.t && ctx.peak.t < w.s + d) return `At your ${fmt(ctx.peak.t)} peak`;
+  if (evening) return 'Riding your evening second wind';
+  if (zoneOf(w.st.avg) === 'peak') return `Peak energy at ${fmt(w.st.maxT)}`;
+  return `Focus window from ${fmt(w.s)}`;
+}
+
+function placeDeep(task, blocks, ctx) {
+  const d = task.minutes;
+  const all = windows(d, ctx.from, blocks);
+  const good = all.filter(w => w.st.min >= FOCUS_MIN);
+  if (good.length) {
+    const w = ctx.mode === 'replan' ? good[0] : best(good);
+    return [taskBlock(task, w.s, d, deepReason(w, d, ctx))];
+  }
+  if (ctx.mode === 'replan' && !ctx.splitUsed) {
+    const split = trySplit(task, blocks, ctx);
+    if (split) { ctx.splitUsed = true; return split; }
+  }
+  if (ctx.late || !all.length) return null;
+  const w = best(all);
+  return [taskBlock(task, w.s, d, `Best energy left (${Math.round(w.st.avg)}/100)`, { warning: 'No peak left - consider splitting it.' })];
+}
+
+/** Crash re-plan only: two halves in focus windows with a short break between. */
+function trySplit(task, blocks, ctx) {
+  const h1 = Math.ceil(task.minutes / 2 / 5) * 5, h2 = task.minutes - h1;
+  const w1 = windows(h1, ctx.from, blocks).find(w => w.st.min >= FOCUS_MIN);
+  if (!w1) return null;
+  const b1 = taskBlock(task, w1.s, h1, `Part 1 in the focus window at ${fmt(w1.s)}`, { part: 1 });
+  const brk = { id: `brk-${task.id}`, kind: 'break', start: b1.end, end: b1.end + SPLIT_BREAK, reason: 'Short break between halves' };
+  if (overlaps(blocks, brk.start, brk.end, 0)) return null;
+  const w2 = windows(h2, brk.end, blocks).find(w => w.st.min >= FOCUS_MIN);
+  if (!w2) return null;
+  const b2 = { ...taskBlock(task, w2.s, h2, `Part 2 in the focus window at ${fmt(w2.s)}`, { part: 2 }), id: `b-${task.id}-2` };
+  return [b1, brk, b2];
+}
+
+function placeLight(task, blocks, ctx) {
+  const d = task.minutes;
+  const all = windows(d, ctx.from, blocks);
+  const calm = all.filter(w => w.st.max < FOCUS_MIN && w.s + d <= LIGHT_LATEST_END);
+  if (ctx.mode === 'replan') {
+    const w = calm[0] || all[0];
+    if (!w) return null;
+    const inCrash = state.crash && w.s < state.crash.end;
+    return [taskBlock(task, w.s, d, inCrash ? 'Easy win while you recover' : calm[0] ? `Low-energy slot at ${fmt(w.s)}: an easy win` : 'Only free slot left')];
+  }
+  if (calm.length) {
+    const target = ctx.dip.t;
+    const w = calm.reduce((a, b) => {
+      const da = Math.abs(a.s - target), db = Math.abs(b.s - target);
+      return db < da || (db === da && b.s > a.s) ? b : a;
+    });
+    return [taskBlock(task, w.s, d, Math.abs(w.s - target) <= 120 ? `Parked in your ${fmt(target)} dip` : 'Low-energy slot: an easy win')];
+  }
+  return all.length ? [taskBlock(task, all[0].s, d, 'Only free slot left')] : null;
+}
+
+function placeErrand(task, blocks, ctx) {
+  if (ctx.late) return null;
+  const d = task.minutes;
+  const from = ctx.mode === 'replan' && state.crash ? Math.max(ctx.from, state.crash.end) : ctx.from;
+  const all = windows(d, from, blocks);
+  const calm = all.find(w => w.st.max < FOCUS_MIN);
+  const w = calm || all[0];
+  return w ? [taskBlock(task, w.s, d, calm ? 'Errand: kept out of your focus windows' : 'Errand: fits anywhere')] : null;
+}
+
+function placeTask(task, blocks, ctx) {
+  if (task.type === 'deep') return placeDeep(task, blocks, ctx);
+  if (task.type === 'light') return placeLight(task, blocks, ctx);
+  return placeErrand(task, blocks, ctx);
+}
+
+/** deep first (longest first), then light, then errands */
+function orderTasks(list) {
+  const rank = { deep: 0, light: 1, errand: 2 };
+  return [...list].sort((a, b) => rank[a.type] - rank[b.type] || b.minutes - a.minutes);
+}
+const sortBlocks = list => [...list].sort((a, b) => a.start - b.start);
+
+/** Full plan from 08:00. Completed tasks keep their block. */
+function autoSchedule({ quiet = false } = {}) {
+  if (!state.tasks.length) { if (!quiet) toast('No quests yet', 'Add one in Quests, then auto-schedule.'); return false; }
+  if (!state.dayBuilt) buildDay();
+  state.crash = null; state.changelog = []; state.crashMsg = ''; state.moved = {};
+  rebuildCurve();
+  const fixed = state.blocks.filter(b => b.kind === 'task' && taskById(b.taskId)?.done);
+  const blocks = [...fixed];
+  state.deferred = [];
+  const ctx = { from: PLAN_FROM, mode: 'best', ...peakDip() };
+  const todo = orderTasks(state.tasks.filter(t => !t.done && !fixed.some(b => b.taskId === t.id)));
+  if (state.health.sick) {
+    REST_BLOCKS.forEach((r, i) => { if (!overlaps(blocks, r.s, r.e, 0)) blocks.push({ id: `rest-${i}`, kind: 'rest', start: r.s, end: r.e, reason: r.label }); });
+  }
+  let placed = 0;
+  for (const t of todo) {
+    if (state.health.sick && t.type !== 'light') { state.deferred.push({ id: t.id, reason: 'Rest mode: moved to tomorrow' }); continue; }
+    const res = placeTask(t, blocks, ctx);
+    if (res) { blocks.push(...res); placed++; } else state.deferred.push({ id: t.id, reason: 'No free slot left today' });
+  }
+  state.blocks = sortBlocks(blocks);
+  state.scheduled = true;
+  if (placed || fixed.length) unlockBadge('firstPlan');
+  if (state.now < 9 * 60) unlockBadge('earlyBird');
+  if (!quiet) toast('Day planned', state.health.sick ? 'Stacky protected your day: rest mode is on.' : `${placed} quests placed around your energy.`);
+  return true;
+}
+
+/** Place one new quest into today's existing plan. */
+function placeNewTask(task) {
+  const ctx = { from: state.crash ? state.crash.start + RECOVERY_LEN : PLAN_FROM, mode: state.crash ? 'replan' : 'best', late: state.crash && state.crash.start >= LATE_CRASH, splitUsed: true, ...peakDip() };
+  if (state.health.sick && task.type !== 'light') { state.deferred.push({ id: task.id, reason: 'Rest mode: moved to tomorrow' }); return null; }
+  const res = placeTask(task, state.blocks, ctx);
+  if (!res) { state.deferred.push({ id: task.id, reason: 'No free slot left today' }); return null; }
+  state.blocks = sortBlocks([...state.blocks, ...res]);
+  return res[0];
+}
+
+/** "I'm crashing": energy flattens now -> +90, recovery break, re-plan every unfinished quest. */
+function crashReplan() {
+  const now = state.now;
+  const end = Math.min(now + CRASH_LEN, DAY_END);
+  const before = new Map();
+  sortBlocks(state.blocks).filter(b => b.kind === 'task').forEach(b => { if (!before.has(b.taskId)) before.set(b.taskId, b.start); });
+  state.crash = { start: now, end };
+  rebuildCurve();
+  const rec = { id: 'rec-crash', kind: 'recovery', start: now, end: Math.min(now + RECOVERY_LEN, DAY_END), reason: 'Water, a short walk, no screens' };
+  const keep = state.blocks.filter(b => (b.kind === 'task' && taskById(b.taskId)?.done) || (b.kind === 'rest' && !overlaps([rec], b.start, b.end)));
+  const blocks = [...keep, rec];
+  const late = now >= LATE_CRASH;
+  const ctx = { from: rec.end, mode: 'replan', late, splitUsed: false, ...peakDip() };
+  const log = [{ icon: 'buoy', text: `Recovery break ${fmt(rec.start)} to ${fmt(rec.end)}`, note: `Energy crashed until ${fmt(end)}` }];
+  state.deferred = [];
+  state.moved = {};
+  for (const t of orderTasks(state.tasks.filter(x => !x.done))) {
+    const old = before.has(t.id) ? before.get(t.id) : null;
+    const placed = state.health.sick && t.type !== 'light' ? null : placeTask(t, blocks, ctx);
+    if (!placed) {
+      const why = late ? 'Late crash: rest tonight' : state.health.sick ? 'Rest mode' : 'No room left today';
+      state.deferred.push({ id: t.id, reason: `${why}, moved to tomorrow` });
+      log.push({ icon: 'moon', text: `${t.name}: ${old != null ? fmt(old) : 'unplanned'} to tomorrow`, note: why });
+      continue;
+    }
+    blocks.push(...placed);
+    const nb = placed[0];
+    state.moved[nb.id] = old;
+    if (placed.length > 1) {
+      log.push({ icon: 'scissors', text: `${t.name} split: ${fmt(placed[0].start)} and ${fmt(placed[2].start)}`, note: 'No full focus window left, so two halves with a break' });
+    } else if (old === nb.start) {
+      log.push({ icon: 'check', text: `${t.name} kept at ${fmt(old)}`, note: nb.reason });
+    } else {
+      log.push({ icon: 'arrow', text: `${t.name}: ${old != null ? fmt(old) : 'new'} to ${fmt(nb.start)}`, note: nb.warning ? `${nb.reason}. ${nb.warning}` : nb.reason });
+    }
+  }
+  state.blocks = sortBlocks(blocks);
+  state.changelog = log;
+  state.crashMsg = late ? `Late crash at ${fmt(now)}. Recovery comes first: heavy work moved to tomorrow so tonight stays light.` : '';
+}
+
+/* ---------------------------------------------------------------------
+ * 7. GAMIFICATION
+ * XP by placement, levels, BOSS bonus, badges, day cleared.
+ * ------------------------------------------------------------------- */
+const levelOf = xp => LEVELS.reduce((L, l) => (xp >= l.min ? l : L), LEVELS[0]);
+function levelProgress(xp) {
+  const L = levelOf(xp), N = LEVELS.find(l => l.n === L.n + 1);
+  if (!N) return { L, N: null, pct: 1, toGo: 0 };
+  return { L, N, pct: (xp - L.min) / (N.min - L.min), toGo: N.min - xp };
+}
+function blockZone(b) { return zoneOf(stats(b.start, b.end - b.start).avg); }
+
+/** XP a quest earns where it sits right now. */
+function xpFor(task) {
+  const b = firstBlock(task.id);
+  const z = b ? blockZone(b) : null;
+  let xp, why;
+  if (task.type === 'deep') {
+    if (z === 'peak') { xp = 100; why = 'Perfect placement x3'; }
+    else if (z === 'focus') { xp = 60; why = 'Good placement x2'; }
+    else { xp = 30; why = b ? 'Off-peak placement' : 'Unscheduled'; }
+  } else if (task.type === 'light') {
+    if (z === 'calm') { xp = 50; why = 'Smart placement bonus'; } else { xp = 20; why = 'Light task done'; }
+  } else { xp = 25; why = 'Errand cleared'; }
+  const boss = isBoss(task);
+  return { xp, why, zone: z, boss, bonus: boss ? BOSS_BONUS : 0 };
+}
+
+function toggleTask(id, anchor) {
+  const t = taskById(id);
+  if (!t) return;
+  const rect = anchor ? anchor.getBoundingClientRect() : null;
+  if (t.done) {
+    t.done = false;
+    state.xp = Math.max(0, state.xp - t.earned);
+    state.todayXP = Math.max(0, state.todayXP - t.earned);
+    t.earned = 0;
+    render();
+    return;
+  }
+  const lvBefore = levelOf(state.xp).n;
+  const r = xpFor(t);
+  t.done = true;
+  t.earned = r.xp + r.bonus;
+  state.xp += t.earned;
+  state.todayXP += t.earned;
+  floatXP(rect, `+${r.xp} XP`, r.why);
+  if (r.bonus) setTimeout(() => floatXP(rect, `+${BOSS_BONUS} XP`, 'BOSS defeated!', true), 520);
+  if (r.boss && r.zone === 'peak') unlockBadge('peakMaster');
+  render();
+  const lv = levelOf(state.xp);
+  if (lv.n > lvBefore) queueModal(levelUpModal(lv));
+  const today = state.tasks.filter(x => !isDeferred(x.id));
+  if (today.length && today.every(x => x.done) && !state.dayCleared) {
+    state.dayCleared = true;
+    state.streak += 1;
+    queueModal(dayClearedModal());
+  }
+}
+
+function unlockBadge(id) {
+  if (state.badges[id]) return;
+  state.badges[id] = true;
+  const b = BADGES.find(x => x.id === id);
+  if (b) toast('Badge unlocked', b.name, b.icon, 'badge-t');
+}
+
+/* ---------------------------------------------------------------------
+ * 8. DAY ACTIONS (check-in, demo story, crash, clock)
+ * ------------------------------------------------------------------- */
+function buildDay() {
+  state.dayBuilt = true;
+  state.crash = null; state.changelog = []; state.crashMsg = ''; state.moved = {};
+  rebuildCurve();
+  if (state.now < 9 * 60) unlockBadge('earlyBird');
+}
+
+function loadDemo() {
+  endCall(true);
+  closeAllModals();
+  state = makeState(true, { pitch: state.pitch, screen: 'app' });
+  state.now = 14 * 60;
+  buildDay();
+  autoSchedule({ quiet: true });
+  state.tab = 'home';
+  render({ resetScroll: true });
+  toast('Demo story loaded', 'Alex: 4/10 sleep, migraine, thesis deadline.', 'play');
+}
+
+function doCrash() {
+  if (!state.tasks.length) { toast('Nothing to re-plan', 'Add a quest first.'); return; }
+  if (!state.scheduled) autoSchedule({ quiet: true });
+  crashReplan();
+  unlockBadge('crashSurvivor');
+  render();
+  const moved = state.changelog.length - 1;
+  toast('Crash re-plan done', state.crashMsg ? 'Late crash: heavy work moved to tomorrow.' : `Recovery break inserted. ${moved} quests re-planned.`, 'buoy');
+  const chart = $('.energy-card');
+  if (chart) chart.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+}
+
+function setNow(m) {
+  state.now = m;
+  if (state.dayBuilt) rebuildCurve();
+  render();
+}
+
+/** Health changed outside the check-in: rebuild and, if planned, re-plan. */
+function healthChanged() {
+  if (!state.dayBuilt) return;
+  rebuildCurve();
+  if (state.scheduled) { autoSchedule({ quiet: true }); toast('Plan updated', 'Stacky re-planned around your health.', 'heart'); }
+}
+
+/* ---------------------------------------------------------------------
+ * 9. INSIGHTS + WHAT STACKY KNOWS
+ * ------------------------------------------------------------------- */
+function insights() {
+  const c = state.checkin, h = state.health, { peak, dip } = peakDip();
+  const out = [];
+  if (h.sick) out.push({ i: 'thermo', z: 'boss', t: 'Sick day: rest mode is on. Energy is capped at 50, only light tasks stay, recovery blocks are in. Stacky protected your day.' });
+  if (h.migraine) out.push({ i: 'migraine', z: 'boss', t: 'Migraine today: energy is capped at 70 and calm zones are wider, so heavy work stays short.' });
+  if (h.adhd) out.push({ i: 'pill', z: 'focus', t: `ADHD meds: focus boost from ${fmt(state.now + 60)} to ${fmt(state.now + 240)}.` });
+  if (c.sleptBadly) out.push({ i: 'moon', z: 'calm', t: `Slept badly: peaks are about 25% flatter and your ${fmt(dip.t)} dip runs deeper.` });
+  if (sleepShift() > 0) out.push({ i: 'clock', z: 'calm', t: `Sleep ${c.sleep}/10 moved your peak to ${fmt(peak.t)}, ${sleepShift()} minutes later than usual.` });
+  if (c.caffeine) out.push({ i: 'coffee', z: 'focus', t: 'Caffeine adds about 10 points until 10:00, then a slightly deeper dip.' });
+  if (c.stress >= 7) out.push({ i: 'stress', z: 'focus', t: `Stress ${c.stress}/10 narrowed your focus windows. Guard them.` });
+  if (h.poorSleeper) out.push({ i: 'bed', z: 'calm', t: 'Poor sleeper: your baseline is 10% flatter.' });
+  if (c.deadline) out.push({ i: 'target', z: 'boss', t: 'Big deadline: your BOSS quest gets the best window.' });
+  if (!out.length || out.length < 2) out.push({ i: 'trend', z: 'peak', t: `Your energy tops out at ${fmt(peak.t)} and dips at ${fmt(dip.t)}. Hard things go early.` });
+  return out.slice(0, 3);
+}
+
+function knowsRows() {
+  const { peak, dip } = peakDip();
+  const active = HEALTH.filter(x => state.health[x.key]).map(x => x.label);
+  const taskBlocks = state.blocks.filter(b => b.kind === 'task');
+  const placed = new Set(taskBlocks.map(b => b.taskId)).size;
+  const warns = taskBlocks.filter(b => b.warning).length;
+  let sched = 'Not planned yet';
+  if (state.scheduled) {
+    sched = `${placed} ${placed === 1 ? 'task' : 'tasks'} placed`;
+    if (warns) sched += `, ${warns} ${warns === 1 ? 'warning' : 'warnings'}`;
+    if (state.deferred.length) sched += `, ${state.deferred.length} for tomorrow`;
+  }
+  let en = state.dayBuilt ? `Peak ${fmt(peak.t)}, dip ${fmt(dip.t)}` : 'Check in first';
+  if (state.crash) en += `, crash ${fmt(state.crash.start)} to ${fmt(state.crash.end)}`;
+  return [
+    { i: 'bolt', k: 'Energy', v: en },
+    { i: 'heart', k: 'Health', v: active.length ? active.join(', ') : 'Nothing reported' },
+    { i: 'clock', k: 'Time', v: `${fmt(state.now)} (demo clock)` },
+    { i: 'calendar', k: 'Schedule', v: sched },
+  ];
+}
+
+/* ---------------------------------------------------------------------
+ * 10. STACKY VOICE AGENT
+ * speechSynthesis talks, webkitSpeechRecognition listens; chips are the
+ * tap fallback and stay visible the whole call. A token guards every
+ * async step so ending or answering early never leaves a stale callback.
+ * ------------------------------------------------------------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const TTS = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let voice = null;
+function pickVoice() {
+  if (!TTS) return;
+  const vs = TTS.getVoices();
+  voice = vs.find(v => /Samantha|Ava|Allison/i.test(v.name)) || vs.find(v => /Google US English/i.test(v.name)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
+
+const CALL_STEPS = [
+  { key: 'sleep', q: "Hey Alex, it's Stacky. How did you sleep last night?", chips: [['Great 9', '9'], ['Okay 6', '6'], ['Terrible 3', '3']] },
+  { key: 'energy', q: 'Energy right now, 1 to 10?', chips: [['3', '3'], ['5', '5'], ['8', '8']] },
+  { key: 'health', q: 'Anything health-wise today - migraine, sick, or meds?', chips: [['Migraine', 'migraine'], ['Sick day', 'sick'], ['ADHD meds taken', 'meds'], ['All good', 'all good']] },
+];
+
+const call = {
+  active: false, ended: false, finished: false, step: -1, startedAt: 0, endedAt: 0, timer: null,
+  lines: [], status: 'idle', interim: '', micDenied: !SR, token: 0, recog: null, retries: 0, busy: false,
+};
+
+const callSeconds = () => Math.floor(((call.active ? Date.now() : call.endedAt) - call.startedAt) / 1000);
+const mmss = s => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+
+function speak(text, token) {
+  return new Promise(resolve => {
+    const parts = (text.match(/[^.!?]+[.!?]*/g) || [text]).map(s => s.trim()).filter(Boolean);
+    if (!TTS) { setTimeout(resolve, Math.min(4200, 700 + text.length * 38)); return; }
+    let i = 0;
+    const next = () => {
+      if (token !== call.token || i >= parts.length) { resolve(); return; }
+      const u = new SpeechSynthesisUtterance(parts[i++]);
+      if (voice) u.voice = voice;
+      u.lang = 'en-US'; u.rate = 1.03; u.pitch = 1.06;
+      let fired = false;
+      const fin = () => { if (fired) return; fired = true; clearTimeout(guard); next(); };
+      const guard = setTimeout(fin, 1800 + u.text.length * 95);   // Chrome sometimes never fires onend
+      u.onend = fin; u.onerror = fin;
+      TTS.speak(u);
+    };
+    next();
+  });
+}
+
+function setCall(patch) { Object.assign(call, patch); refreshCall(); }
+function refreshCall() { if (state.screen === 'app' && state.tab === 'call') render(); else renderChrome(); }
+
+function startCall() {
+  if (call.active) return;
+  call.token++;
+  if (TTS) TTS.cancel();
+  Object.assign(call, { active: true, ended: false, finished: false, step: -1, lines: [], startedAt: Date.now(), interim: '', status: 'connecting', retries: 0, busy: false, micDenied: !SR });
+  clearInterval(call.timer);
+  call.timer = setInterval(() => { const el = $('#callTimer'); if (el) el.textContent = mmss(callSeconds()); }, 1000);
+  render();
+  const token = call.token;
+  setTimeout(() => { if (token === call.token) ask(0); }, 700);
+}
+
+async function ask(i, prefix = '') {
+  const token = call.token;
+  const text = prefix ? `${prefix} ${CALL_STEPS[i].q}` : CALL_STEPS[i].q;
+  call.step = i; call.busy = false; call.retries = 0; call.interim = '';
+  call.lines.push({ who: 'stacky', text });
+  setCall({ status: 'speaking' });
+  await speak(text, token);
+  if (token !== call.token) return;
+  listen(i);
+}
+
+function listen(stepIdx) {
+  const token = call.token;
+  if (!SR || call.micDenied) { setCall({ status: 'mic-off' }); return; }
+  let rec;
+  try { rec = new SR(); } catch (e) { setCall({ micDenied: true, status: 'mic-off' }); return; }
+  rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
+  let got = false;
+  rec.onstart = () => { if (token === call.token) setCall({ status: 'listening' }); };
+  rec.onresult = ev => {
+    if (token !== call.token || call.step !== stepIdx) return;
+    let txt = '', final = false;
+    for (let k = ev.resultIndex; k < ev.results.length; k++) { txt += ev.results[k][0].transcript; if (ev.results[k].isFinal) final = true; }
+    call.interim = txt;
+    if (!final) { const el = $('#interim'); if (el) { el.hidden = false; el.textContent = txt; } else refreshCall(); return; }
+    got = true;
+    const last = ev.results[ev.results.length - 1];
+    const alts = Array.from({ length: last.length }, (_, k) => last[k].transcript);
+    handleAnswer(stepIdx, txt.trim(), alts, false);
+  };
+  rec.onerror = ev => {
+    if (token !== call.token) return;
+    if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network', 'language-not-supported'].includes(ev.error)) setCall({ micDenied: true, status: 'mic-off' });
+    else if (ev.error === 'no-speech') setCall({ status: 'no-speech' });
+  };
+  rec.onend = () => {
+    if (token !== call.token) return;
+    call.recog = null;
+    if (got || call.step !== stepIdx || !call.active) return;
+    if (!call.micDenied && call.retries < 2) { call.retries++; listen(stepIdx); }
+    else setCall({ status: call.micDenied ? 'mic-off' : 'tap' });
+  };
+  call.recog = rec;
+  try { rec.start(); } catch (e) { setCall({ micDenied: true, status: 'mic-off' }); }
+}
+
+function stopListening() {
+  if (call.recog) { try { call.recog.abort(); } catch (e) { /* already stopped */ } call.recog = null; }
+}
+
+/* ---- answer parsing ---- */
+const WORD_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const SOUND_NUM = { won: 1, to: 2, too: 2, tree: 3, for: 4, fore: 4, sex: 6, ate: 8, tin: 10 };
+function parseNumber(s) {
+  const m = s.match(/\b(10|[1-9])\b/);
+  if (m) return +m[1];
+  const words = s.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  for (const w of words) if (WORD_NUM[w]) return WORD_NUM[w];
+  if (words.length <= 2) for (const w of words) if (SOUND_NUM[w]) return SOUND_NUM[w];
+  return null;
+}
+function parseSleep(s) {
+  const n = parseNumber(s);
+  if (n) return n;
+  const t = s.toLowerCase();
+  if (/not (that )?bad/.test(t)) return 6;
+  if (/not (good|great|well)|bad|terrible|awful|horrible|poor|rough|barely|exhausted|tired|no sleep/.test(t)) return 3;
+  if (/great|amazing|awesome|fantastic|perfect|really well|like a baby/.test(t)) return 9;
+  if (/good|well|nice|solid/.test(t)) return 8;
+  if (/okay|ok\b|fine|alright|all right|so-so|meh|average/.test(t)) return 6;
+  return null;
+}
+function parseEnergy(s) {
+  const n = parseNumber(s);
+  if (n) return n;
+  const t = s.toLowerCase();
+  if (/high|great|pumped|good/.test(t)) return 8;
+  if (/low|tired|dead|exhausted|bad/.test(t)) return 3;
+  if (/medium|okay|ok\b|fine|middle|so-so/.test(t)) return 5;
+  return null;
+}
+function parseHealth(s) {
+  const t = s.toLowerCase();
+  const r = { migraine: /migraine|headache|head ache/.test(t), sick: /sick|\bill\b|flu|cold|fever|unwell/.test(t), adhd: /\bmeds?\b|medication|adhd|adderall|vyvanse|ritalin|concerta|pill/.test(t) };
+  if (r.migraine || r.sick || r.adhd) return r;
+  if (/all good|nothing|none|\bno\b|nope|fine|good|okay|ok\b|healthy|all clear/.test(t)) return { migraine: false, sick: false, adhd: false };
+  return null;
+}
+function parseAnswer(key, candidates) {
+  const fn = { sleep: parseSleep, energy: parseEnergy, health: parseHealth }[key];
+  for (const c of candidates) { const v = fn(c || ''); if (v != null) return v; }
+  return null;
+}
+
+async function handleAnswer(stepIdx, text, alts, fromChip) {
+  if (!call.active || call.step !== stepIdx || call.busy) return;
+  const key = CALL_STEPS[stepIdx].key;
+  const value = parseAnswer(key, [text, ...alts]);
+  if (value == null) {
+    call.lines.push({ who: 'me', text });
+    call.interim = '';
+    const token = call.token;
+    const sorry = "Sorry, I didn't catch that. Say it again or tap an answer.";
+    call.lines.push({ who: 'stacky', text: sorry });
+    setCall({ status: 'speaking' });
+    await speak(sorry, token);
+    if (token === call.token) listen(stepIdx);
+    return;
+  }
+  call.busy = true;
+  call.token++;                       // cancel any speech or listening still running
+  if (TTS) TTS.cancel();
+  stopListening();
+  call.interim = '';
+  call.lines.push({ who: 'me', text: fromChip ? text : ucFirst(text) });
+  let ack = '';
+  if (key === 'sleep') {
+    state.checkin.sleep = clamp(value, 1, 10);
+    state.checkin.sleptBadly = value <= 4;
+    ack = value >= 8 ? 'Love that.' : value >= 5 ? 'Okay, noted.' : "Oof, rough night. I'll go easy on you.";
+  } else if (key === 'energy') {
+    state.checkin.energy = clamp(value, 1, 10);
+    ack = 'Got it.';
+  } else {
+    Object.assign(state.health, value);
+  }
+  if (stepIdx < CALL_STEPS.length - 1) ask(stepIdx + 1, ack);
+  else finishCall();
+}
+
+async function finishCall() {
+  const token = call.token;
+  call.step = CALL_STEPS.length;
+  const wait = 'Give me a second. Building your day.';
+  call.lines.push({ who: 'stacky', text: wait });
+  setCall({ status: 'thinking' });
+  await speak(wait, token);
+  if (token !== call.token) return;
+  buildDay();
+  autoSchedule({ quiet: true });
+  const summary = planSummary();
+  call.lines.push({ who: 'stacky', text: summary });
+  setCall({ status: 'speaking' });
+  await speak(summary, token);
+  if (token !== call.token) return;
+  setCall({ finished: true, status: 'done' });
+}
+
+/** The spoken plan, built from the real schedule. */
+function planSummary() {
+  const { peak, dip } = peakDip();
+  const parts = [];
+  if (state.health.sick) parts.push("You're on a sick day, so rest mode is on: light tasks only, with recovery breaks. I protected your day.");
+  const boss = bossTask(), bb = boss ? firstBlock(boss.id) : null;
+  if (boss && bb) {
+    const inPeak = bb.start <= peak.t && peak.t < bb.end;
+    parts.push(inPeak
+      ? `Your peak hits ${spokenTime(peak.t)}, so ${lcFirst(boss.name)} goes there. That's your boss fight.`
+      : `${ucFirst(boss.name)} is your boss fight, at ${spokenTime(bb.start)}.`);
+    if (bb.warning) parts.push('There is no real peak left for it, so think about splitting it.');
+  }
+  const lights = state.blocks.filter(b => b.kind === 'task' && taskById(b.taskId)?.type === 'light' && /dip/.test(b.reason));
+  if (lights.length) parts.push(`${ucFirst(taskById(lights[0].taskId).name)} ${lights.length > 1 ? 'and one more light task are' : 'is'} parked in your ${spokenTime(dip.t)} dip.`);
+  const otherDeep = state.blocks.find(b => b.kind === 'task' && taskById(b.taskId)?.type === 'deep' && (!boss || b.taskId !== boss.id));
+  if (otherDeep) parts.push(`${ucFirst(taskById(otherDeep.taskId).name)} goes at ${spokenTime(otherDeep.start)}${otherDeep.start >= 17 * 60 ? ', on your evening second wind' : ''}.`);
+  if (state.health.migraine) parts.push('I kept your migraine in mind and capped the heavy stuff.');
+  if (state.deferred.length) parts.push(`${state.deferred.length} ${state.deferred.length === 1 ? 'quest moves' : 'quests move'} to tomorrow.`);
+  if (!state.tasks.length) parts.push('Your quest list is empty, so add something and I will slot it in.');
+  parts.push('If you crash, call me.');
+  return parts.join(' ').replace(/\.\./g, '.');            // "4 p.m.." -> "4 p.m."
+}
+
+function endCall(silent = false) {
+  call.token++;
+  stopListening();
+  if (TTS) TTS.cancel();
+  clearInterval(call.timer);
+  if (call.active) { call.endedAt = Date.now(); call.ended = true; }
+  call.active = false;
+  call.status = 'idle';
+  if (silent) { call.ended = false; call.lines = []; return; }
+  render();
+}
+
+/* ---------------------------------------------------------------------
+ * 11. FEEDBACK LAYER (toasts, floating XP, modals, confetti)
+ * ------------------------------------------------------------------- */
+function toast(title, body = '', ic = 'sparkle', kind = '') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.innerHTML = `<span class="t-ic">${icon(ic)}</span><div><b>${esc(title)}</b>${body ? `<span>${esc(body)}</span>` : ''}</div>`;
+  const box = $('#toasts');
+  box.appendChild(el);
+  while (box.children.length > 2) box.firstElementChild.remove();   // keep the chart visible during a demo
+  setTimeout(() => el.classList.add('out'), 3000);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function floatXP(rect, big, small, boss = false) {
+  const el = document.createElement('div');
+  el.className = `xp-float${boss ? ' boss' : ''}`;
+  const x = rect ? rect.left + rect.width / 2 + 60 : window.innerWidth / 2;
+  const y = rect ? rect.top + rect.height / 2 - (boss ? 34 : 0) : window.innerHeight / 2;
+  el.style.left = `${clamp(x, 90, window.innerWidth - 90)}px`;
+  el.style.top = `${y}px`;
+  el.innerHTML = `<b>${esc(big)}</b><span>${esc(small)}</span>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1700);
+}
+
+const modalQueue = [];
+function queueModal(html) { modalQueue.push(html); if ($('#overlay').hidden) showNextModal(); }
+function showNextModal() {
+  const ov = $('#overlay');
+  const html = modalQueue.shift();
+  if (!html) { ov.hidden = true; ov.innerHTML = ''; return; }
+  ov.innerHTML = html;
+  ov.hidden = false;
+  const btn = ov.querySelector('button');
+  if (btn) btn.focus();
+}
+function closeAllModals() { modalQueue.length = 0; showNextModal(); }
+
+function confettiHTML(n = 70) {
+  if (reduceMotion()) return '';
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const left = (Math.random() * 100).toFixed(1), delay = (Math.random() * .6).toFixed(2), dur = (1.9 + Math.random() * 1.5).toFixed(2);
+    const rot = Math.round(360 + Math.random() * 720);
+    s += `<i class="c${i % 5}" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s;--r:${rot}deg"></i>`;
+  }
+  return `<div class="confetti">${s}</div>`;
+}
+function levelUpModal(L) {
+  return `${confettiHTML()}<div class="modal" role="dialog" aria-modal="true" aria-label="Level up">
+    <div class="lv-big">Lv.${L.n}</div><h2>Level up: ${esc(L.name)}</h2>
+    <p>Smart placement pays. ${state.xp} XP and climbing.</p>
+    <button class="btn btn-peak" data-action="close-modal">Keep going</button></div>`;
+}
+function dayClearedModal() {
+  return `${confettiHTML(90)}<div class="modal" role="dialog" aria-modal="true" aria-label="Day cleared">
+    <div class="big-num">+${state.todayXP} XP</div><h2>Day cleared!</h2>
+    <p>Every quest done. Streak is now ${state.streak} days.</p>
+    <button class="btn btn-ink" data-action="close-modal">Done for today</button></div>`;
+}
+
+/* ---------------------------------------------------------------------
+ * 12. VIEWS
+ * ------------------------------------------------------------------- */
+const sliderDef = [
+  { key: 'sleep', label: 'Sleep quality', lo: 'Awful', hi: 'Perfect' },
+  { key: 'energy', label: 'Energy on waking', lo: 'Empty', hi: 'Charged' },
+  { key: 'stress', label: 'Stress', lo: 'Calm', hi: 'Maxed' },
+];
+const ciToggles = [
+  { key: 'sleptBadly', label: 'Slept badly', icon: 'moon', hint: 'Flattens peaks, deepens the dip' },
+  { key: 'caffeine', label: 'Had caffeine', icon: 'coffee', hint: 'Early boost, slightly deeper dip' },
+  { key: 'deadline', label: 'Big deadline today', icon: 'target', hint: 'Your BOSS gets the best window' },
+];
+
+function timeOptions(fromH, toH) {
+  let html = '';
+  const hours = [];
+  for (let h = fromH; h <= toH; h++) hours.push(h * 60);
+  if (!hours.includes(state.now)) hours.unshift(state.now);
+  hours.sort((a, b) => a - b).forEach(m => { html += `<option value="${m}"${m === state.now ? ' selected' : ''}>${fmt(m)}</option>`; });
+  return html;
+}
+
+function viewWelcome() {
+  return `<section class="welcome">
+    <svg class="w-mark logo" viewBox="0 0 32 32" aria-hidden="true"><rect class="l3" x="4" y="20" width="24" height="7" rx="3.5"/><rect class="l2" x="7" y="12" width="18" height="7" rx="3.5"/><rect class="l1" x="10" y="4" width="12" height="7" rx="3.5"/></svg>
+    <div><h1>ReStack</h1><p class="tagline">Energy-aware planning. No wearable. No paywall.</p></div>
+    <div class="w-points">
+      <div class="w-point"><span class="ic-tile peak">${icon('bolt')}</span>A 10-second check-in replaces the wearable</div>
+      <div class="w-point"><span class="ic-tile focus">${icon('phone')}</span>Call Stacky and talk your day into shape</div>
+      <div class="w-point"><span class="ic-tile boss">${icon('crown')}</span>XP for smart placement, a boss fight daily</div>
+    </div>
+    <button class="btn btn-google" data-action="google">${GOOGLE_G}Continue with Google</button>
+    <p class="fine">Free by default. Pro is $3/month for students.</p>
+  </section>`;
+}
+
+function viewCheckin() {
+  const c = state.checkin;
+  return `<div class="ci-head"><h1>Morning check-in</h1><p class="muted">Ten seconds. No wearable needed.</p></div>
+  <section class="card">
+    ${sliderDef.map(s => `<div class="slider">
+      <div class="slider-top"><label for="sl-${s.key}">${s.label}</label><span class="slider-val" id="val-${s.key}">${c[s.key]}/10</span></div>
+      <input id="sl-${s.key}" type="range" min="1" max="10" step="1" value="${c[s.key]}" data-slider="${s.key}">
+      <div class="slider-ends"><span>${s.lo}</span><span>${s.hi}</span></div></div>`).join('')}
+  </section>
+  <section class="card">
+    <h2 class="sec-title">Health today</h2><p class="muted" style="margin-bottom:12px">Tap what applies.</p>
+    <div class="chips">${HEALTH.map(h => `<button class="chip" data-action="ci-health" data-key="${h.key}" aria-pressed="${state.health[h.key]}">${icon(h.icon, 'sm')}${h.label}</button>`).join('')}</div>
+  </section>
+  <section class="card">
+    ${ciToggles.map(t => switchRow(t.icon, t.label, t.hint, c[t.key], 'ci-toggle', t.key)).join('')}
+  </section>
+  <section class="card">
+    <label class="field-label" for="ci-now">Current time (demo clock)</label>
+    <select id="ci-now" class="time-select" data-bind="now">${timeOptions(7, 20)}</select>
+  </section>
+  <button class="btn btn-peak" data-action="build">${icon('sparkle')}Build my day</button>`;
+}
+
+function switchRow(ic, label, hint, on, action, key, tile = '') {
+  return `<div class="switch-row"><div class="sw-text"><span class="ic-tile ${tile}">${icon(ic)}</span><div><b>${esc(label)}</b>${hint ? `<span>${esc(hint)}</span>` : ''}</div></div>
+    <button class="switch" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-action="${action}" data-key="${key}"></button></div>`;
+}
+
+function hud() {
+  const p = levelProgress(state.xp);
+  return `<section class="card hud" aria-label="Progress">
+    <div class="lv-badge">Lv.${p.L.n}</div>
+    <div class="hud-mid"><div class="hud-name">${p.L.name}</div>
+      <div class="xp-track"><div class="xp-fill" style="transform:scaleX(${p.pct.toFixed(3)})"></div></div>
+      <div class="hud-xp">${state.xp} XP${p.N ? `, ${p.toGo} to ${p.N.name}` : ', max level'}</div></div>
+    <div class="streak">${icon('flame')}<b>${state.streak}</b><span>days</span></div>
+  </section>`;
+}
+
+/* ---- energy chart ---- */
+const CH = { W: 340, H: 196, L: 24, R: 10, T: 30, B: 22 };
+const cx = t => CH.L + (t - DAY_START) / (DAY_END - DAY_START) * (CH.W - CH.L - CH.R);
+const cy = e => CH.T + (1 - e / 100) * (CH.H - CH.T - CH.B);
+const pct = x => `${(x / CH.W * 100).toFixed(3)}%`;
+
+function smoothPath(pts) {
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+function marker(t, e, label, above) {
+  const x = cx(t), y = cy(e), w = label.length * 5.4 + 12;
+  const ly = above ? y - 20 : y + 8;
+  const lx = clamp(x - w / 2, CH.L, CH.W - CH.R - w);
+  return `<circle class="mk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>
+    <rect class="mk-pill" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${w.toFixed(1)}" height="14" rx="7"/>
+    <text class="mk-label" x="${(lx + w / 2).toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle">${label}</text>`;
+}
+
+function chartSVG() {
+  const pts = state.curve.map((e, i) => [cx(DAY_START + i * STEP), cy(e)]);
+  const line = smoothPath(pts);
+  const area = `${line} L${cx(DAY_END).toFixed(1)},${cy(0).toFixed(1)} L${cx(DAY_START).toFixed(1)},${cy(0).toFixed(1)} Z`;
+  const { peak, dip } = peakDip();
+  let grid = '', labels = '';
+  for (let h = 7; h <= 23; h += 2) {
+    const x = cx(h * 60).toFixed(1);
+    grid += `<line class="grid" x1="${x}" x2="${x}" y1="${CH.T}" y2="${CH.H - CH.B}"/>`;
+    labels += `<text class="axis" x="${x}" y="${CH.H - 6}" text-anchor="middle">${pad(h)}</text>`;
+  }
+  let crash = '';
+  if (state.crash) {
+    const x1 = cx(state.crash.start), x2 = cx(state.crash.end);
+    crash = `<rect class="crash-edge" x="${x1.toFixed(1)}" y="${CH.T}" width="${(x2 - x1).toFixed(1)}" height="${CH.H - CH.T - CH.B}"/>
+      <rect class="crash-zone" x="${x1.toFixed(1)}" y="${CH.T}" width="${(x2 - x1).toFixed(1)}" height="${CH.H - CH.T - CH.B}"/>
+      <text class="crash-text" x="${((x1 + x2) / 2).toFixed(1)}" y="${cy(36).toFixed(1)}" text-anchor="middle">crash</text>`;
+  }
+  const nx = cx(state.now);
+  const nowW = 52, nowX = clamp(nx - nowW / 2, CH.L, CH.W - CH.R - nowW);
+  return `<svg class="chart" viewBox="0 0 ${CH.W} ${CH.H}" role="img" aria-label="Energy curve from 07:00 to 23:00. Peak at ${fmt(peak.t)}, dip at ${fmt(dip.t)}.">
+    <defs><clipPath id="areaClip"><path d="${area}"/></clipPath>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>
+    ${grid}
+    <g clip-path="url(#areaClip)">
+      <rect class="z-peak" x="0" y="${cy(100)}" width="${CH.W}" height="${cy(PEAK_MIN) - cy(100)}"/>
+      <rect class="z-focus" x="0" y="${cy(PEAK_MIN)}" width="${CH.W}" height="${cy(FOCUS_MIN) - cy(PEAK_MIN)}"/>
+      <rect class="z-calm" x="0" y="${cy(FOCUS_MIN)}" width="${CH.W}" height="${cy(0) - cy(FOCUS_MIN)}"/>
+    </g>
+    <line class="thresh" x1="${CH.L}" x2="${CH.W - CH.R}" y1="${cy(PEAK_MIN)}" y2="${cy(PEAK_MIN)}"/>
+    <line class="thresh" x1="${CH.L}" x2="${CH.W - CH.R}" y1="${cy(FOCUS_MIN)}" y2="${cy(FOCUS_MIN)}"/>
+    <text class="tlabel" x="${CH.L - 4}" y="${cy(PEAK_MIN) + 3}" text-anchor="end">75</text>
+    <text class="tlabel" x="${CH.L - 4}" y="${cy(FOCUS_MIN) + 3}" text-anchor="end">50</text>
+    ${crash}
+    <path class="curve" d="${line}"/>
+    <line class="now-line" x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${CH.T - 4}" y2="${CH.H - CH.B}"/>
+    <rect class="now-pill" x="${nowX.toFixed(1)}" y="2" width="${nowW}" height="15" rx="7.5"/>
+    <text class="now-text" x="${(nowX + nowW / 2).toFixed(1)}" y="12.5" text-anchor="middle">now ${fmt(state.now)}</text>
+    ${marker(peak.t, energy(peak.t), `Peak ${fmt(peak.t)}`, true)}
+    ${state.crash && dip.t >= state.crash.start && dip.t < state.crash.end ? '' : marker(dip.t, energy(dip.t), `Dip ${fmt(dip.t)}`, false)}
+    ${labels}
+  </svg>`;
+}
+
+function laneHTML() {
+  const boss = bossTask();
+  return `<div class="lane" aria-hidden="true">${state.blocks.map(b => {
+    const t = b.taskId ? taskById(b.taskId) : null;
+    const cls = [b.kind === 'task' ? t.type : b.kind, t && boss && t.id === boss.id ? 'boss' : '', t && t.done ? 'done' : '', b.warning ? 'warn' : ''].join(' ');
+    const left = cx(b.start), w = Math.max(3, cx(b.end) - cx(b.start));
+    return `<div class="lane-b ${cls}" data-flip="lane-${b.id}" style="left:${pct(left)};width:${pct(w)}" title="${esc(t ? t.name : b.reason)} ${fmt(b.start)} to ${fmt(b.end)}"></div>`;
+  }).join('')}</div>`;
+}
+
+function checkinPills() {
+  const c = state.checkin;
+  const pills = [`Sleep ${c.sleep}/10`, `Energy ${c.energy}/10`, `Stress ${c.stress}/10`].map(p => `<span class="ci-pill">${p}</span>`);
+  HEALTH.filter(h => state.health[h.key]).forEach(h => pills.push(`<span class="ci-pill warn">${h.label}</span>`));
+  if (c.sleptBadly) pills.push('<span class="ci-pill warn">Slept badly</span>');
+  if (c.caffeine) pills.push('<span class="ci-pill">Caffeine</span>');
+  if (c.deadline) pills.push('<span class="ci-pill">Deadline day</span>');
+  return pills.join('');
+}
+
+function blockHTML(b, boss) {
+  const t = b.taskId ? taskById(b.taskId) : null;
+  const time = `<div class="tl-time"><b>${fmt(b.start)}</b><span>${fmt(b.end)}</span></div>`;
+  if (!t) {
+    const ic = b.kind === 'break' ? 'clock' : 'buoy';
+    const title = b.kind === 'recovery' ? 'Recovery break' : b.kind === 'break' ? 'Break' : b.reason;
+    const sub = b.kind === 'rest' ? 'Stacky protected your day' : b.reason;
+    return `<div class="tl" data-flip="tl-${b.id}">${time}<div class="block ${b.kind}"><span class="ic-tile boss">${icon(ic)}</span>
+      <div class="b-main"><div class="b-name">${esc(title)}</div><div class="b-reason">${esc(sub)}</div></div></div></div>`;
+  }
+  const z = blockZone(b);
+  const isB = boss && boss.id === t.id;
+  const x = xpFor(t);
+  const xpCls = x.xp >= 60 || (t.type === 'light' && x.xp === 50) ? '' : x.xp >= 30 ? 'mid' : 'low';
+  const moved = state.moved[b.id];
+  const part = b.part ? ` (part ${b.part} of 2)` : '';
+  return `<div class="tl" data-flip="tl-${b.id}">${time}
+    <div class="block z-${z}${isB ? ' boss' : ''}${t.done ? ' done' : ''}${moved != null && moved !== b.start ? ' moved' : ''}">
+      <button class="check" role="checkbox" aria-checked="${t.done}" aria-label="Complete ${esc(t.name)}" data-action="toggle-task" data-id="${t.id}">${icon('check')}</button>
+      <div class="b-main">
+        <div class="b-name">${esc(t.name)}${part}${isB ? `<span class="boss-tag">${icon('crown')}BOSS</span>` : ''}</div>
+        <div class="b-meta"><span>${fmt(b.start)} to ${fmt(b.end)}</span><span>${TYPE_LABEL[t.type]}</span><span>${z === 'peak' ? 'Peak' : z === 'focus' ? 'Focus' : 'Calm'} zone</span></div>
+        <div class="b-reason">${esc(b.reason)}</div>
+        ${b.warning ? `<div class="b-warn">${icon('alert', 'sm')}${esc(b.warning)}</div>` : ''}
+        ${moved != null && moved !== b.start ? `<div class="b-moved">Moved from ${fmt(moved)}</div>` : ''}
+      </div>
+      ${t.done ? `<span class="xp-pill">+${t.earned}</span>` : `<span class="xp-pill ${xpCls}">+${x.xp + x.bonus}</span>`}
+    </div></div>`;
+}
+
+function timelineHTML() {
+  if (!state.tasks.length) {
+    return `<div class="empty"><span class="ic-tile focus">${icon('sword', 'lg')}</span><b>No quests yet</b><p>Add what you need to get done. Stacky places it on your curve.</p>
+      <button class="btn btn-ghost" data-action="tab" data-tab="quests">${icon('plus')}Add a quest</button></div>`;
+  }
+  if (!state.scheduled) {
+    return `<div class="empty"><span class="ic-tile peak">${icon('sparkle', 'lg')}</span><b>${state.tasks.length} quests waiting</b><p>Tap Auto-schedule and Stacky lays them on your energy curve.</p></div>`;
+  }
+  const boss = bossTask();
+  const tomorrow = state.deferred.length ? `<div class="tomorrow"><h3>Moved to tomorrow</h3><ul>${state.deferred.map(d => { const t = taskById(d.id); return t ? `<li><b>${esc(t.name)}</b><span>${esc(d.reason)}</span></li>` : ''; }).join('')}</ul></div>` : '';
+  return `<div class="timeline">${state.blocks.map(b => blockHTML(b, boss)).join('')}</div>${tomorrow}`;
+}
+
+function changelogHTML() {
+  if (!state.changelog.length) return '';
+  return `<section class="card changelog" aria-live="polite">
+    <div class="card-head"><h2>Crash re-plan at ${fmt(state.crash.start)}</h2><span class="ic-tile boss">${icon('buoy')}</span></div>
+    <ol>${state.changelog.map(l => `<li><span class="ic-tile ${l.icon === 'moon' ? 'calm' : l.icon === 'check' ? 'peak' : 'boss'}">${icon(l.icon, 'sm')}</span><div><b>${esc(l.text)}</b><span>${esc(l.note)}</span></div></li>`).join('')}</ol>
+  </section>`;
+}
+
+function knowsHTML() {
+  return `<section class="card knows" aria-label="What Stacky knows">
+    <div class="card-head"><h2>What Stacky knows</h2><span class="mini-stacky">${STACKY}</span></div>
+    <dl>${knowsRows().map(r => `<div class="k-row">${icon(r.i)}<dt>${r.k}</dt><dd>${esc(r.v)}</dd></div>`).join('')}</dl>
+    <button class="btn btn-peak" data-action="tab" data-tab="call">${icon('phone')}Call Stacky</button>
+  </section>`;
+}
+
+function compareHTML() {
+  const rows = [
+    ['Needs', '~$300 wearable', '10-second check-in'],
+    ['Price', '$50/year', 'Free; Pro $3/month'],
+    ['Free plan', 'None, 7-day trial', 'Free by default'],
+    ['Planning', 'Once, from last night', 'Live re-plan, voice or tap'],
+    ['Motivation', 'A plain planner', 'XP, streaks, boss fights'],
+  ];
+  return `<section class="card compare" aria-label="Lifestack compared with ReStack"><h2>Lifestack vs ReStack</h2>
+    <div class="cmp-grid"><div class="cmp-h"></div><div class="cmp-h cmp-them">Lifestack</div><div class="cmp-h cmp-us">ReStack</div>
+    ${rows.map(r => `<div class="cmp-label">${r[0]}</div><div class="cmp-them">${r[1]}</div><div class="cmp-us">${r[2]}</div>`).join('')}</div>
+  </section>`;
+}
+
+function viewHome() {
+  const chart = state.dayBuilt
+    ? `<div class="chart-wrap">${chartSVG()}${laneHTML()}</div>
+       <div class="legend"><span><i class="lp"></i>Peak 75+</span><span><i class="lf"></i>Focus 50 to 74</span><span><i class="lc"></i>Calm under 50</span><span><i class="lb"></i>BOSS</span></div>
+       <ul class="insights">${insights().map(x => `<li class="insight"><span class="ic-tile ${x.z}">${icon(x.i)}</span><p>${esc(x.t)}</p></li>`).join('')}</ul>`
+    : `<div class="empty"><span class="ic-tile peak">${icon('bolt', 'lg')}</span><b>No curve yet</b><p>A 10-second check-in builds today's energy curve.</p>
+       <button class="btn btn-ink" data-action="edit-checkin">Check in</button></div>`;
+  const pulse = state.dayBuilt && !state.scheduled && state.tasks.length ? ' pulse' : '';
+  return `<p class="tagline">Energy-aware planning. No wearable. No paywall.</p>
+  ${hud()}
+  <section class="card energy-card">
+    <div class="card-head"><h2>Today's energy</h2><button class="link" data-action="edit-checkin">Edit check-in</button></div>
+    ${state.dayBuilt ? `<div class="ci-pills">${checkinPills()}</div>` : ''}
+    ${chart}
+  </section>
+  <section class="actions">
+    <button class="btn btn-ink${pulse}" data-action="auto">${icon('sparkle')}Auto-schedule my day</button>
+    <div class="crash-row">
+      <button class="btn btn-coral" data-action="crash">${icon('bolt')}I'm crashing</button>
+      <label class="time-pick">Demo time<select data-bind="now" aria-label="Demo time">${timeOptions(9, 20)}</select></label>
+    </div>
+  </section>
+  ${state.crashMsg ? `<div class="banner" role="status">${icon('moon')}<span>${esc(state.crashMsg)}</span></div>` : ''}
+  ${changelogHTML()}
+  <section class="card"><div class="card-head"><h2>Your day</h2>${state.todayXP ? `<span class="xp-pill">+${state.todayXP} XP today</span>` : ''}</div>${timelineHTML()}</section>
+  ${knowsHTML()}
+  ${compareHTML()}
+  <footer class="foot">Built at CUSEC BYOB - Glow Up x Take My Money: a better Lifestack people would pay for.</footer>`;
+}
+
+function viewQuests() {
+  const done = state.tasks.filter(t => t.done).length;
+  const boss = bossTask();
+  const potential = state.tasks.filter(t => !t.done).reduce((s, t) => { const x = xpFor(t); return s + x.xp + x.bonus; }, 0);
+  const list = state.tasks.length ? state.tasks.map(t => {
+    const b = firstBlock(t.id), x = xpFor(t), isB = boss && boss.id === t.id;
+    const where = isDeferred(t.id) ? 'Tomorrow' : b ? `${fmt(b.start)} to ${fmt(b.end)}` : 'Not scheduled';
+    return `<div class="quest${t.done ? ' done' : ''}">
+      <button class="check" role="checkbox" aria-checked="${t.done}" aria-label="Complete ${esc(t.name)}" data-action="toggle-task" data-id="${t.id}">${icon('check')}</button>
+      <div class="q-main"><div class="q-name">${esc(t.name)}${isB ? `<span class="boss-tag">${icon('crown')}BOSS</span>` : ''}</div>
+        <div class="q-meta"><span class="type-tag ${t.type}">${TYPE_LABEL[t.type]}</span><span>${t.minutes} min</span><span>${where}</span></div></div>
+      <div class="q-xp"><b>+${t.done ? t.earned : x.xp + x.bonus}</b><span>${t.done ? 'earned' : esc(x.bonus ? 'with BOSS bonus' : x.why)}</span></div>
+      <button class="icon-btn" aria-label="Delete ${esc(t.name)}" data-action="del-task" data-id="${t.id}">${icon('trash', 'sm')}</button>
+    </div>`;
+  }).join('') : `<div class="empty"><span class="ic-tile focus">${icon('sword', 'lg')}</span><b>Your quest log is empty</b><p>Add your first quest below.</p></div>`;
+  return `<div class="q-summary">
+    <div class="q-stat"><b>${done}/${state.tasks.length}</b><span>done</span></div>
+    <div class="q-stat"><b>${state.todayXP}</b><span>XP today</span></div>
+    <div class="q-stat"><b>${potential}</b><span>XP on offer</span></div></div>
+  <section class="card"><div class="card-head"><h2>Today's quests</h2><span class="muted">XP depends on placement</span></div>${list}</section>
+  <section class="card"><h2 class="sec-title" style="margin-bottom:12px">Add a quest</h2>
+    <form id="addTask" class="form-grid" novalidate>
+      <div><label class="input-label" for="q-name">Name</label><input id="q-name" name="name" class="input" maxlength="48" placeholder="Draft lab report" autocomplete="off"></div>
+      <div class="form-row">
+        <div><label class="input-label" for="q-min">Minutes</label><input id="q-min" name="minutes" class="input" type="number" min="5" max="240" step="5" value="30"></div>
+        <div><label class="input-label" for="q-type">Type</label><select id="q-type" name="type" class="input"><option value="deep">Deep work</option><option value="light">Light task</option><option value="errand">Errand</option></select></div>
+      </div>
+      <p class="form-err" id="formErr" role="alert"></p>
+      <button class="btn btn-ink" type="submit">${icon('plus')}Add quest</button>
+    </form></section>`;
+}
+
+function viewCall() {
+  const step = CALL_STEPS[call.step];
+  const statusMap = {
+    idle: ['', ''], connecting: ['Calling Stacky', ''], speaking: ['Stacky is talking', ''],
+    listening: ['Listening. Just say it.', 'listen'], 'no-speech': ["Didn't catch that. Try again or tap.", ''],
+    'mic-off': ['Mic unavailable - tap your answers', ''], tap: ['Tap your answer', ''],
+    thinking: ['Building your day', ''], done: ['Plan ready', ''],
+  };
+  const [stText, stCls] = statusMap[call.status] || ['', ''];
+  const bubbles = call.lines.map(l => `<div class="bub ${l.who === 'me' ? 'me' : 'stacky-b'}">${esc(l.text)}</div>`).join('')
+    + `<div class="bub me interim" id="interim"${call.interim ? '' : ' hidden'}>${esc(call.interim)}</div>`;
+  const avatar = `<div class="avatar-wrap"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><div class="avatar">${STACKY}</div></div>`;
+
+  if (!call.active && !call.ended) {
+    return `<section class="call">
+      ${avatar}<h2>Stacky</h2><p class="call-note">Your energy-aware voice planner. Three questions, then a real plan.</p>
+      <div class="call-knows">${knowsRows().map(r => `<div>${icon(r.i)}<span><b>${r.k}:</b> ${esc(r.v)}</span></div>`).join('')}</div>
+      <div class="call-cta"><button class="btn btn-peak" data-action="call-start">${icon('phone')}Call Stacky</button>
+      <p class="call-note">${SR ? 'Talk in Chrome, or tap answers any time.' : 'Mic unavailable - tap your answers'}</p></div>
+    </section>`;
+  }
+  if (!call.active && call.ended) {
+    return `<section class="call">
+      <div class="call-top"><span>Call ended</span><span class="call-timer">${mmss(callSeconds())}</span></div>
+      ${avatar}<h2>Stacky</h2>
+      <div class="transcript" id="transcript">${bubbles}</div>
+      <div class="call-cta"><button class="btn btn-peak" data-action="tab" data-tab="home">${icon('home')}See my plan</button>
+      <button class="btn btn-ghost" data-action="call-start">${icon('phone')}Call again</button></div>
+    </section>`;
+  }
+  const chips = step && call.step < CALL_STEPS.length
+    ? `<div class="chips" role="group" aria-label="Quick replies">${step.chips.map(([label, value]) => `<button class="chip" data-action="call-chip" data-step="${call.step}" data-value="${esc(value)}" data-label="${esc(label)}">${esc(label)}</button>`).join('')}</div>`
+    : '';
+  return `<section class="call live${call.status === 'speaking' || call.status === 'thinking' ? ' speaking' : ''}${call.status === 'listening' ? ' listening' : ''}">
+    <div class="call-top"><span class="on-call"><i></i>On call</span><span class="call-timer" id="callTimer">${mmss(callSeconds())}</span></div>
+    ${avatar}<h2>Stacky</h2>
+    <p class="call-status ${stCls}">${call.status === 'listening' ? icon('mic', 'sm') : ''}${stText}</p>
+    ${call.micDenied && call.step < CALL_STEPS.length ? `<div class="mic-off">${icon('micoff', 'sm')}Mic unavailable - tap your answers</div>` : ''}
+    <div class="transcript" id="transcript">${bubbles}</div>
+    ${chips}
+    ${call.finished ? `<div class="call-cta"><button class="btn btn-peak" data-action="see-plan">${icon('home')}See my plan</button></div>` : ''}
+    <button class="end-btn" data-action="call-end">${icon('phone')}End call</button>
+  </section>`;
+}
+
+function viewBadges() {
+  const p = levelProgress(state.xp);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const dow = (today.getDay() + 6) % 7;                         // Monday = 0
+  const start = new Date(today); start.setDate(today.getDate() - dow - 21);
+  const before = state.dayCleared ? state.streak - 1 : state.streak;
+  let cal = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < 28; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const diff = Math.round((today - d) / 86400000);
+    const on = (diff >= 1 && diff <= before) || (diff === 0 && state.dayCleared);
+    cal += `<div class="d${on ? ' on' : ''}${diff === 0 ? ' today' : ''}${diff < 0 ? ' future' : ''}">${d.getDate()}</div>`;
+  }
+  const badge = b => `<div class="badge ${state.badges[b.id] ? 'got' : 'locked'}"><div class="b-ic">${icon(b.icon)}</div><b>${b.name}</b><span>${b.desc}</span>${state.badges[b.id] ? '' : `<span class="lock-note">${icon('lock', 'sm')}Locked</span>`}</div>`;
+  const pro = b => `<div class="badge locked"><div class="b-ic">${icon(b.icon)}</div><b>${b.name}</b><span>${b.desc}</span><span class="lock-note"><span class="pro-tag">Pro</span></span></div>`;
+  return `<section class="card lv-card">
+    <div class="lv-big">Lv.${p.L.n}</div><h2 class="sec-title">${p.L.name}</h2>
+    <p class="muted" style="margin:4px 0 12px">${state.xp} XP${p.N ? `, ${p.toGo} XP to Lv.${p.N.n} ${p.N.name}` : ', top level reached'}</p>
+    <div class="xp-track"><div class="xp-fill" style="transform:scaleX(${p.pct.toFixed(3)})"></div></div>
+    <ol class="ladder">${LEVELS.map(l => `<li class="${l.n === p.L.n ? 'cur' : l.n < p.L.n ? 'on' : ''}"><span>Lv.${l.n} ${l.name}</span><span>${l.min} XP</span></li>`).join('')}</ol>
+  </section>
+  <section class="card"><div class="card-head"><h2>Streak</h2><span class="xp-pill" style="background:var(--color-boss-soft);color:var(--color-boss-strong)">${state.streak} days</span></div><div class="cal">${cal}</div></section>
+  <section class="card"><div class="card-head"><h2>Badges</h2><span class="muted">${Object.keys(state.badges).length} of ${BADGES.length}</span></div>
+    <div class="badge-grid">${BADGES.map(badge).join('')}${PRO_BADGES.map(pro).join('')}</div></section>`;
+}
+
+function viewSettings() {
+  const s = state.settings;
+  return `<section class="card"><div class="profile"><div class="avatar-a">A</div><div><b>Alex</b><span class="muted">Student, Free plan</span></div></div></section>
+  <section class="card"><h2 class="sec-title" style="margin-bottom:4px">Health conditions</h2><p class="muted" style="margin-bottom:4px">Stacky shapes your curve around these.</p>
+    ${HEALTH.map(h => switchRow(h.icon, h.label, h.hint, state.health[h.key], 'set-health', h.key, 'boss')).join('')}</section>
+  <section class="card"><h2 class="sec-title" style="margin-bottom:12px">Connected accounts</h2>
+    <div class="conn"><span class="ic-tile">${GOOGLE_G}</span><div><b>Google Calendar</b><span class="ok-text">Connected</span></div></div>
+    ${switchRow('calendar', 'Import events', 'Your classes block out time', s.gcalImport, 'setting', 'gcalImport')}
+    ${switchRow('arrow', 'Export tasks', 'Planned quests appear in Google Calendar', s.gcalExport, 'setting', 'gcalExport')}</section>
+  <section class="card">${switchRow('bell', 'Notifications', 'A nudge before each peak window', s.notifications, 'setting', 'notifications')}</section>
+  <section class="card"><h2 class="sec-title" style="margin-bottom:12px">Plans</h2><div class="plans">
+    <div class="plan current" aria-current="true"><div class="plan-top"><div><h3>Free</h3><div class="price">$0</div></div><span class="plan-tag">Current plan</span></div>
+      <ul>${['Check-in planning', 'Energy curve', 'Basic XP and badges', '1 calendar connected'].map(f => `<li>${icon('check')}${f}</li>`).join('')}</ul></div>
+    <div class="plan pro"><div class="plan-top"><div><h3>Pro</h3><div class="price">$3<small>/month</small></div></div><span class="plan-tag student">Student pricing</span></div>
+      <ul>${['Unlimited Stacky voice calls', 'Live crash re-planning', 'Two-way Google Calendar sync', 'Full badge set', 'Streak protection'].map(f => `<li>${icon('check')}${f}</li>`).join('')}</ul>
+      <button class="btn btn-coral" data-action="upgrade">${icon('crown')}Upgrade to Pro</button></div>
+  </div></section>
+  <button class="btn btn-ghost" data-action="signout" style="margin-bottom:12px">Sign out</button>`;
+}
+
+/* ---------------------------------------------------------------------
+ * 13. RENDER (with FLIP: blocks slide from old to new place via CSS transitions)
+ * ------------------------------------------------------------------- */
+let lastView = '';
+
+function captureFlip() {
+  const m = new Map();
+  document.querySelectorAll('[data-flip]').forEach(el => m.set(el.dataset.flip, el.getBoundingClientRect()));
+  return m;
+}
+function playFlip(prev) {
+  if (!prev.size || reduceMotion()) return;
+  document.querySelectorAll('[data-flip]').forEach(el => {
+    const r0 = prev.get(el.dataset.flip);
+    if (!r0) return;
+    const r1 = el.getBoundingClientRect();
+    const dx = r0.left - r1.left, dy = r0.top - r1.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    el.style.transition = 'none';
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.style.transition = `transform var(--motion-slow) var(--motion-ease)`;
+      el.style.transform = '';
+    }));
+  });
+}
+
+function renderChrome() {
+  $('#topbar').innerHTML = `<div class="brand">${LOGO}ReStack</div>
+    <div class="top-actions"><button class="pill-btn" data-action="demo">${icon('play')}Load demo story</button>
+    <button class="pitch-tgl" data-action="pitch" aria-pressed="${state.pitch}">Pitch view</button></div>`;
+  const nav = $('#tabbar');
+  nav.hidden = state.screen !== 'app';
+  const tabs = [['home', 'home', 'Home'], ['quests', 'sword', 'Quests'], ['call', 'phone', 'Call'], ['badges', 'medal', 'Badges'], ['settings', 'gear', 'Settings']];
+  nav.innerHTML = tabs.map(([id, ic, label]) => id === 'call'
+    ? `<button class="tab call-tab" data-action="tab" data-tab="call"${state.tab === id ? ' aria-current="page"' : ''}><span class="tab-bubble">${icon(ic)}</span>${label}${call.active ? '<span class="live-dot" aria-label="Call live"></span>' : ''}</button>`
+    : `<button class="tab" data-action="tab" data-tab="${id}"${state.tab === id ? ' aria-current="page"' : ''}>${icon(ic)}${label}</button>`).join('');
+  document.body.classList.toggle('pitch', state.pitch);
+}
+
+function render({ resetScroll = false } = {}) {
+  const view = $('#view');
+  const key = state.screen === 'app' ? `app-${state.tab}` : state.screen;
+  const sameView = key === lastView;
+  const prev = sameView ? captureFlip() : new Map();
+  const scroll = view.scrollTop;
+  renderChrome();
+  view.innerHTML = state.screen === 'welcome' ? viewWelcome()
+    : state.screen === 'checkin' ? viewCheckin()
+    : { home: viewHome, quests: viewQuests, call: viewCall, badges: viewBadges, settings: viewSettings }[state.tab]();
+  view.scrollTop = sameView && !resetScroll ? scroll : 0;
+  lastView = key;
+  playFlip(prev);
+  const tr = $('#transcript');
+  if (tr) tr.scrollTop = tr.scrollHeight;
+}
+
+/* ---------------------------------------------------------------------
+ * 14. EVENTS (one delegated listener per event type)
+ * ------------------------------------------------------------------- */
+const ACTIONS = {
+  google: () => { state.screen = 'checkin'; render({ resetScroll: true }); },
+  build: () => {
+    const wasScheduled = state.scheduled;
+    buildDay();
+    if (wasScheduled) autoSchedule({ quiet: true });
+    state.screen = 'app'; state.tab = 'home';
+    render({ resetScroll: true });
+    toast('Day built', wasScheduled ? 'Curve rebuilt and quests re-planned.' : 'Your curve is ready. Now auto-schedule.', 'bolt');
+  },
+  'edit-checkin': () => { state.screen = 'checkin'; render({ resetScroll: true }); },
+  auto: () => { if (autoSchedule()) render(); },
+  crash: () => doCrash(),
+  demo: () => loadDemo(),
+  pitch: () => { state.pitch = !state.pitch; render(); },
+  tab: el => { if (state.screen !== 'app') state.screen = 'app'; state.tab = el.dataset.tab; render({ resetScroll: true }); },
+  'toggle-task': el => toggleTask(el.dataset.id, el),
+  'del-task': el => {
+    const id = el.dataset.id;
+    state.tasks = state.tasks.filter(t => t.id !== id);
+    state.blocks = state.blocks.filter(b => b.taskId !== id && b.id !== `brk-${id}`);
+    state.deferred = state.deferred.filter(d => d.id !== id);
+    render();
+  },
+  'ci-health': el => { state.health[el.dataset.key] = !state.health[el.dataset.key]; el.setAttribute('aria-pressed', state.health[el.dataset.key]); },
+  'ci-toggle': el => { state.checkin[el.dataset.key] = !state.checkin[el.dataset.key]; el.setAttribute('aria-checked', state.checkin[el.dataset.key]); },
+  'set-health': el => { state.health[el.dataset.key] = !state.health[el.dataset.key]; healthChanged(); render(); },
+  setting: el => { state.settings[el.dataset.key] = !state.settings[el.dataset.key]; render(); },
+  'call-start': () => startCall(),
+  'call-end': () => endCall(),
+  'call-chip': el => handleAnswer(+el.dataset.step, el.dataset.label, [el.dataset.value], true),
+  'see-plan': () => { endCall(true); call.ended = false; state.tab = 'home'; render({ resetScroll: true }); },
+  upgrade: () => toast('Pro checkout is not live yet', 'This hackathon build stays on Free.', 'crown'),
+  signout: () => { endCall(true); state.screen = 'welcome'; render({ resetScroll: true }); },
+  'close-modal': () => showNextModal(),
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const fn = ACTIONS[el.dataset.action];
+  if (fn) { e.preventDefault(); fn(el, e); }
+});
+
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.slider;
+  if (!k) return;
+  state.checkin[k] = +e.target.value;
+  const lab = $(`#val-${k}`);
+  if (lab) lab.textContent = `${e.target.value}/10`;
+});
+
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.bind === 'now') setNow(+e.target.value);
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'addTask') return;
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const name = String(f.get('name') || '').trim();
+  const minutes = Math.round(+f.get('minutes'));
+  const type = String(f.get('type'));
+  const err = $('#formErr');
+  if (!name) { err.textContent = 'Give the quest a name.'; $('#q-name').focus(); return; }
+  if (!(minutes >= 5 && minutes <= 240)) { err.textContent = 'Minutes must be between 5 and 240.'; $('#q-min').focus(); return; }
+  const task = { id: uid(), name: name.slice(0, 48), minutes, type, done: false, earned: 0 };
+  state.tasks.push(task);
+  if (state.scheduled) {
+    const b = placeNewTask(task);
+    render();
+    toast('Quest added', b ? `Placed at ${fmt(b.start)}: ${b.reason}.` : 'No room today, so it moved to tomorrow.', 'plus');
+  } else {
+    render();
+    toast('Quest added', 'Auto-schedule to place it on your curve.', 'plus');
+  }
+  const input = $('#q-name');
+  if (input) input.focus();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#overlay').hidden) showNextModal();
+});
+
+/* ---------------------------------------------------------------------
+ * 15. BOOT
+ * ------------------------------------------------------------------- */
+rebuildCurve();
+render();
+</script>
+</body>
+</html>
