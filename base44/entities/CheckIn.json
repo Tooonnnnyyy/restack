@@ -1,0 +1,81 @@
+{
+  "name": "CheckIn",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Day this check-in plans"
+    },
+    "sleep": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "energy": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Energy on waking or right now"
+    },
+    "stress": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "slept_badly": {
+      "type": "boolean",
+      "default": false
+    },
+    "caffeine": {
+      "type": "boolean",
+      "default": false
+    },
+    "deadline": {
+      "type": "boolean",
+      "default": false
+    },
+    "migraine": {
+      "type": "boolean",
+      "default": false
+    },
+    "sick_day": {
+      "type": "boolean",
+      "default": false
+    },
+    "adhd_meds": {
+      "type": "boolean",
+      "default": false
+    },
+    "poor_sleeper": {
+      "type": "boolean",
+      "default": false
+    },
+    "demo_time": {
+      "type": "string",
+      "description": "HH:MM demo clock, default 14:00"
+    },
+    "crash_start": {
+      "type": "string",
+      "description": "HH:MM when the user pressed I'm crashing, empty if none"
+    }
+  },
+  "required": [
+    "date",
+    "sleep",
+    "energy",
+    "stress"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

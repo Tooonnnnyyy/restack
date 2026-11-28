@@ -18,3 +18,11 @@ Scope: the full brief in `~/Desktop/RESTACK-BUILD.md`, built as one self-contain
 ## Figma
 
 - File UBO04RHjuqSvWJViH83GS2 on the personal team. 31 variables (colour + shape), 6 local components, 8 screens, 44 prototype links, plus the app as a code layer.
+
+## v2 (owner decisions, 2026-11-27)
+
+- Tracks: Glow Up + Take My Money.
+- Keep the game style; iPhone 17 Pro frames 402 x 874; no small captions; one idea per screen.
+- Keep all four features: Stacky call, crash re-plan, XP/BOSS/badges, Free vs Pro.
+- Figma first, then Base44 (sponsor) with its database.
+- Timeline borrows Lifestack's energy rail beside each block; the value we add is the BOSS, the crash re-plan and the voice call.

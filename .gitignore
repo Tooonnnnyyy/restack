@@ -1,2 +1,4 @@
 /.figma/entity_refs.json
 .DS_Store
+.omc/
+**/.omc/

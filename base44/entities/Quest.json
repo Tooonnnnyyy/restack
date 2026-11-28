@@ -1,0 +1,84 @@
+{
+  "name": "Quest",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 240
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "deep",
+        "light",
+        "errand"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "start": {
+      "type": "string",
+      "description": "Scheduled start HH:MM, empty when unplanned"
+    },
+    "end": {
+      "type": "string",
+      "description": "Scheduled end HH:MM"
+    },
+    "zone": {
+      "type": "string",
+      "enum": [
+        "peak",
+        "focus",
+        "calm"
+      ],
+      "description": "Energy zone of the scheduled slot"
+    },
+    "reason": {
+      "type": "string",
+      "description": "One-line placement reason, e.g. At your 10:30 peak"
+    },
+    "warning": {
+      "type": "string"
+    },
+    "is_boss": {
+      "type": "boolean",
+      "default": false
+    },
+    "done": {
+      "type": "boolean",
+      "default": false
+    },
+    "earned_xp": {
+      "type": "integer",
+      "default": 0
+    },
+    "deferred": {
+      "type": "boolean",
+      "default": false,
+      "description": "Moved to tomorrow"
+    }
+  },
+  "required": [
+    "name",
+    "minutes",
+    "type"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

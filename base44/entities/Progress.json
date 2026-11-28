@@ -1,0 +1,66 @@
+{
+  "name": "Progress",
+  "type": "object",
+  "properties": {
+    "xp": {
+      "type": "integer",
+      "default": 0
+    },
+    "level": {
+      "type": "integer",
+      "default": 1
+    },
+    "streak_days": {
+      "type": "integer",
+      "default": 0
+    },
+    "today_xp": {
+      "type": "integer",
+      "default": 0
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "first_plan",
+          "peak_master",
+          "crash_survivor",
+          "early_bird"
+        ]
+      }
+    },
+    "plan": {
+      "type": "string",
+      "enum": [
+        "free",
+        "pro"
+      ],
+      "default": "free"
+    },
+    "google_calendar": {
+      "type": "boolean",
+      "default": true
+    },
+    "reminders": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "xp",
+    "level"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

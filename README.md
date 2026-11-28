@@ -24,9 +24,14 @@ Voice input needs microphone permission in Chrome. If the mic is blocked, the ca
 
 ## Figma
 
-- Design + clickable prototype: https://www.figma.com/design/UBO04RHjuqSvWJViH83GS2
-- Prototype player (starts on Welcome): https://www.figma.com/proto/UBO04RHjuqSvWJViH83GS2?node-id=18-78&starting-point-node-id=18-78
-- Pages: **Screens** (8 editable frames built on tokens and components), **Components** (Button, Chip, Tab bar, Timeline block, Switch, Quest row), **Live prototype (code)** (this app running as a Figma code layer).
+- Design file: https://www.figma.com/design/UBO04RHjuqSvWJViH83GS2
+- Prototype for the presentation (iPhone 17 Pro, starts on Welcome): https://www.figma.com/proto/UBO04RHjuqSvWJViH83GS2?node-id=36-2&starting-point-node-id=36-2&scaling=scale-down
+- Pages: **iPhone 17 Pro** (10 screens, 402 x 874, clickable), **Components v2** (status bar, home indicator, Button v2, Chip v2, Tab bar v2, Task card v2, Stepper tile, Switch v2), **Live prototype (code)** (this app as a Figma code layer), plus the v1 archive pages.
+- Prototype path: Welcome > Check-in > Today > tap the BOSS check (level-up) > I'm crashing (re-plan) > Talk it through with Stacky (call) > End call; Profile > Go Pro (paywall sheet).
+
+## Base44
+
+`base44/PROMPT.md` is the first message for a new Base44 app; `base44/entities/` holds the CheckIn, Quest and Progress schemas. Sign in to Base44 yourself, then paste the prompt and attach `index.html`.
 
 ## References
 
