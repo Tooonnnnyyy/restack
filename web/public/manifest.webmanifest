@@ -1,0 +1,11 @@
+{
+  "name": "PULSE",
+  "short_name": "PULSE",
+  "description": "Study with the energy you actually have.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#5048E5",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
