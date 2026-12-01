@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, CalendarPlus, Check, HeartPulse, RefreshCw, Smartphone, Trash2, Upload } from "lucide-react";
-import { APPLE_BRIDGE_GUIDE, APPLE_BRIDGE_URL, isIPhone } from "@/features/calendar/appleBridge";
+import { APPLE_BRIDGE_GUIDE, APPLE_BRIDGE_URL, isIPhone, markBridgeStarted } from "@/features/calendar/appleBridge";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -126,7 +126,7 @@ export function ConnectionsPage() {
         </div>
         {APPLE_BRIDGE_URL ? (
           <Button asChild>
-            <a href={APPLE_BRIDGE_URL}>
+            <a href={APPLE_BRIDGE_URL} onClick={markBridgeStarted}>
               <Smartphone /> {isIPhone() ? (apple ? "Sync now" : "Connect") : "Open on your iPhone"}
             </a>
           </Button>

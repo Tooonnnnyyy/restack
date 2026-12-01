@@ -55,8 +55,22 @@ export async function importIcsFile(file: File) {
 }
 
 /** Apple Calendar events delivered by the Apple bridge Shortcut (EventKit on the iPhone, all synced accounts). */
-export async function importAppleEvents(events: Pick<CalendarEvent, "title" | "start_time" | "end_time" | "location" | "external_id">[]) {
+export async function importAppleEvents(
+  events: Pick<CalendarEvent, "title" | "start_time" | "end_time" | "location" | "external_id">[],
+  { replace }: { replace: boolean },
+) {
   const connection = await connectionFor("apple", "Apple Calendar");
+  if (!replace) {
+    // Unverified link: add only events PULSE does not already have, never delete existing ones.
+    const existing = new Set((await entities.CalendarEvent.filter({ connection_id: connection.id }, { limit: 2000 })).map((e) => e.external_id));
+    const fresh = events.filter((e) => !existing.has(e.external_id));
+    if (fresh.length) {
+      await entities.CalendarEvent.bulkCreate(
+        fresh.map((e) => ({ ...e, all_day: false, notes: null, source: "apple" as const, connection_id: connection.id, event_type: "personal" })),
+      );
+    }
+    return fresh.length;
+  }
   return replaceEvents(
     connection,
     events.map((e) => ({ ...e, all_day: false, notes: null, source: "apple" as const, event_type: /\b(lecture|tutorial|lab|seminar|class)\b/i.test(e.title) ? "class" : "personal" })),

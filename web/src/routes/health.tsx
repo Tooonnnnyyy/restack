@@ -19,7 +19,7 @@ import { HeartRateScan } from "@/features/health/HeartRateScan";
 import { readAppleHealthExport } from "@/features/health/appleHealth";
 import { computeReadiness } from "@/features/health/readiness";
 import { loadSamples, saveSamples } from "@/features/health/store";
-import { APPLE_BRIDGE_GUIDE, APPLE_BRIDGE_URL, isIPhone } from "@/features/calendar/appleBridge";
+import { APPLE_BRIDGE_GUIDE, APPLE_BRIDGE_URL, isIPhone, markBridgeStarted } from "@/features/calendar/appleBridge";
 
 
 function daily(samples: HealthSample[], metric: HealthSample["metric"], reduce: "avg" | "max" | "sum") {
@@ -116,7 +116,7 @@ export function HealthPage() {
         </div>
         {APPLE_BRIDGE_URL ? (
           <Button asChild>
-            <a href={APPLE_BRIDGE_URL}>
+            <a href={APPLE_BRIDGE_URL} onClick={markBridgeStarted}>
               <Smartphone /> {isIPhone() ? "Connect" : "Open on your iPhone"}
             </a>
           </Button>

@@ -7,8 +7,9 @@ For students it is one tap: Body data or Connections › **Connect** › Add Sho
 After that it runs every morning and PULSE shows steps, workouts, sleep, heart rate, HRV and Apple Calendar events
 (Apple Calendar also contains any Google, school or Outlook calendars added on that iPhone).
 
-Data travels in the part of the link after `#`, which browsers never send to any server. PULSE shows what arrived and
-saves nothing until the student taps Save.
+Data travels in the part of the link after `#`, which browsers never send to any server. PULSE lists every reading and
+event that arrived and saves nothing until the student taps Save. A link not started from PULSE on that device (no tap
+on Connect / Sync in the last 30 minutes) is flagged, and its calendar events are only added, never replaced.
 
 ## Owner: build it once on your iPhone (about 10 minutes), then share the link
 
