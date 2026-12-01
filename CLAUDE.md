@@ -1,20 +1,24 @@
-# ReStack - energy-aware planner with no wearable and no paywall (CUSEC BYOB 2026)
-Plain HTML + CSS + vanilla JS in one file + Web Speech API (Chrome) + Inter (Google Fonts CDN)
+# PULSE - energy-aware study planner with body data, calendars and an on-device self-care hub
+React 19.3 + TypeScript 5.9 + Vite 8.4 + Tailwind 3.4 + TanStack Router 1.170 + Radix/shadcn + recharts 3.11 + Transformers.js 4.3 + Supabase JS 2.119 (optional cloud) + GitHub Pages
 
 <directory>
-.figma/ - local Figma import metadata (gitignored, never upload)
+web/ - the app (src: data, features, routes, components; scripts: model fetch)
+supabase/ - Postgres schema, row-level security, migrations for cloud mode (1 subdirectory: migrations)
+docs/ - market research, on-device AI decision, owner setup, Apple Health Shortcut, asset links
+legacy/restack-v1/ - archived hackathon single-file app and its Base44 prompt
+.github/workflows/ - GitHub Pages deploy (tests, build, SPA fallback)
+.port/ - gitignored PULSE Base44 bundle used as the porting reference
 </directory>
 
 <config>
-index.html - the whole app: tokens, energy model, scheduler, crash re-plan, XP, Stacky voice agent, views
-README.md - how to open, demo script, Figma links
-PLAN.md - decisions and assumptions, stated as facts
-LESSONS.md - what broke and the rule that came out of it
+README.md - what PULSE is, what works, how to run it
+PLAN.md - decisions stated as facts
 HANDOFF.md - state for the next agent
-.gitignore - keeps .figma/entity_refs.json and .DS_Store out of git
+LESSONS.md - what broke and the rule that came out of it
+.gitignore - env files, build output, model files, .port
 </config>
 
-Laws: one file, no build step, no keys. Every colour and font goes through a :root token.
-Design source of truth: Figma file UBO04RHjuqSvWJViH83GS2 (Screens, Components, Live prototype pages).
+Laws: the PULSE Base44 look is the design source of truth (tokens in web/src/index.css); data access only through
+web/src/data/entities.ts; wellbeing text never goes to a cloud model by default; exact dependency versions.
 
 [PROTOCOL]: Update this header on change, then check CLAUDE.md
