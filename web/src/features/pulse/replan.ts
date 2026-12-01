@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on entities (AcademicTask, CalendarEvent), freeWindowsFromNow/rankTasks/planBlocks from ./recommendation,
  *          awardXp from @/features/gamification/xp
- * [OUTPUT]: provides crashReplan({ tasks, events, predictions, now }) -> { recoveryUntil, moves[] }
+ * [OUTPUT]: provides crashReplan({ tasks, events, predictions, now }) -> { recoveryUntil, moves[], summary } and isPulseBlock(event)
  * [POS]: the ReStack "I'm crashing" re-plan inside PULSE. Books a 45-minute recovery block now, then re-plans the rest of
  *        today's open tasks into free windows after it, demanding work first into the windows with the most predicted
  *        energy, and writes scheduled_start/end so Schedule, Connections export and Google sync all see the new plan.
@@ -18,6 +18,10 @@ export const RECOVERY_MINUTES = 45;
 /** From 7pm a crash protects sleep: deep work moves to tomorrow and nothing is planned after 10pm. */
 const LATE_HOUR = 19;
 const LAST_HOUR = 22;
+
+/** Study blocks PULSE itself put on the calendar: they are the plan, not busy time, and a re-plan replaces them. */
+export const isPulseBlock = (e: { task_id?: string | null; notes?: string | null; event_type?: string }) =>
+  !!e.task_id || (e.event_type === "study" && /by PULSE|PULSE Companion/.test(e.notes ?? ""));
 
 export interface ReplanMove {
   task: AcademicTask;
@@ -47,7 +51,9 @@ export async function crashReplan({
     all_day: false,
   });
 
-  const busy = [...events, recovery];
+  // Earlier PULSE blocks that have not started are superseded by this re-plan.
+  for (const event of events.filter((e) => isPulseBlock(e) && new Date(e.start_time) > now)) await entities.CalendarEvent.delete(event.id);
+  const busy = [...events.filter((e) => !isPulseBlock(e)), recovery];
   const late = recoveryUntil.getHours() >= LATE_HOUR;
   const windows = freeWindowsFromNow(busy, { now: recoveryUntil, sleep: late ? LAST_HOUR : 23 });
   const energyAt = (d: Date) => predictions.reduce((best, p) => (Math.abs(p.hour - d.getHours()) < Math.abs(best.hour - d.getHours()) ? p : best), predictions[0] ?? { hour: 0, predicted_energy: 5 }).predicted_energy;
@@ -65,6 +71,16 @@ export async function crashReplan({
   for (const block of blocks) if (!firstBlockFor.has(block.task.id)) firstBlockFor.set(block.task.id, block);
   for (const block of firstBlockFor.values()) {
     await entities.AcademicTask.update(block.task.id, { scheduled_start: block.start.toISOString(), scheduled_end: block.end.toISOString() });
+    await entities.CalendarEvent.create({
+      title: block.task.title,
+      event_type: "study",
+      start_time: block.start.toISOString(),
+      end_time: block.end.toISOString(),
+      notes: "Planned by PULSE after an energy crash.",
+      source: "pulse",
+      task_id: block.task.id,
+      all_day: false,
+    });
     moves.push({ task: block.task, start: block.start, end: block.end });
   }
   moves.sort((a, b) => a.start.getTime() - b.start.getTime());

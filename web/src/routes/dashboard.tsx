@@ -204,6 +204,8 @@ export function DashboardPage() {
           start_time: new Date(block.start).toISOString(),
           end_time: new Date(block.end).toISOString(),
           notes: "Proposed by PULSE and approved by you.",
+          source: "pulse",
+          task_id: block.task.id,
         })),
       );
       await dashboard.refresh();
