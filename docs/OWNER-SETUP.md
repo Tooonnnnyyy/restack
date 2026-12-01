@@ -1,20 +1,19 @@
-# Owner setup: two optional switches
+# Owner setup: optional switches
 
 PULSE works fully without either: it runs local-first, data stays in the browser, and the site deploys from this repo.
-These two switches need the owner's own accounts, so an agent cannot flip them.
+These switches need the owner's own accounts.
 
-## 1. Google Calendar (one approval left)
-State 2026-11-30: Google Cloud is at its project limit. "Default Gemini Project" already hosts the Quick Capture sign-in
-and "My First Project" hosts ideamap's, so neither can be renamed to PULSE. "Planning With AI" has no sign-in set up and
-fits; the Calendar API is enabled in "Default Gemini Project" only (harmless, free).
-Steps (in "Planning With AI", or a new project after a quota increase):
-1. Google Auth Platform › Get started: app name PULSE, support email yours, audience External, contact email yours.
-2. Data access › add scope `https://www.googleapis.com/auth/calendar.events`; Audience › add test users.
-3. APIs › enable Google Calendar API. Clients › Create client › Web application; JavaScript origins
-   `https://tooonnnnyyy.github.io` and `http://localhost:5173`.
-4. `gh variable set PULSE_GOOGLE_CLIENT_ID --repo Tooonnnnyyy/restack --body "<client id>"` then
-   `gh workflow run deploy.yml --repo Tooonnnnyyy/restack`.
-Until Google verifies the app, only listed test users can connect (up to 100).
+## 1. Google Calendar (done 2026-12-01)
+Google Cloud project "Planning With AI" (`planning-with-ai-b8d87`) hosts the PULSE sign-in. Other projects stay
+untouched: "Default Gemini Project" hosts Quick Capture, "My First Project" hosts ideamap.
+- Google Auth Platform: app PULSE, audience External, status Testing.
+- Data access: scope `https://www.googleapis.com/auth/calendar.events`.
+- Test users: the owner's Google account. Add more under Audience › Test users (100 maximum until Google verifies the app).
+- Client "PULSE web" (Web application). JavaScript origins `https://tooonnnnyyy.github.io` and `http://localhost:5173`.
+  Its client ID is public and lives in the repository variable `PULSE_GOOGLE_CLIENT_ID`. PULSE uses the browser token
+  model, so the client secret is never used or stored.
+- Google Calendar API is enabled in "Planning With AI".
+To let any student connect: Audience › Publish app, then Verification Center (Google reviews sensitive scopes).
 
 ## 2. Apple Health + Apple Calendar link
 Build the PULSE Bridge Shortcut once and set `PULSE_APPLE_SHORTCUT_URL`: [APPLE-HEALTH-SHORTCUT.md](APPLE-HEALTH-SHORTCUT.md).
