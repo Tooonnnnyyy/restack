@@ -1,13 +1,15 @@
 /**
- * [INPUT]: depends on supabase from ./supabase; reads VITE_GOOGLE_SIGNIN to show Google sign-in
+ * [INPUT]: depends on supabase/isCloud from ./supabase and LOCAL_USER_ID from ./entities; reads VITE_GOOGLE_SIGNIN
  * [OUTPUT]: provides AuthProvider, useAuth() and PulseUser — session state plus every sign-in path PULSE offers
  * [POS]: identity boundary of web/src/data. Pages read the user here and never touch supabase.auth directly.
- *        Paths: email + password, "try without an account" (anonymous, upgradable), Google OAuth redirect.
+ *        Cloud mode: email + password, "try without an account" (anonymous, upgradable), Google OAuth redirect.
+ *        Local mode: the device itself is the account — no sign-in screen, the student starts immediately.
  * [PROTOCOL]: Update this header on change, then check CLAUDE.md
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "./supabase";
+import { isCloud, supabase } from "./supabase";
+import { LOCAL_USER_ID } from "./entities";
 
 export interface PulseUser {
   id: string;
@@ -17,6 +19,7 @@ export interface PulseUser {
 }
 
 interface AuthContextValue {
+  mode: "cloud" | "local";
   user: PulseUser | null;
   session: Session | null;
   loading: boolean;
@@ -48,11 +51,20 @@ function check(error: { message: string } | null) {
   if (error) throw new Error(error.message);
 }
 
+const LOCAL_USER: PulseUser = { id: LOCAL_USER_ID, email: null, full_name: null, is_anonymous: true };
+const cloudOnly = () => Promise.reject(new Error("Accounts need PULSE Cloud. This copy keeps everything on your device."));
+
+function cloud() {
+  if (!supabase) throw new Error("Accounts need PULSE Cloud. This copy keeps everything on your device.");
+  return supabase;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isCloud);
 
   useEffect(() => {
+    if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
@@ -62,11 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {
-    check((await supabase.auth.signInWithPassword({ email, password })).error);
+    check((await cloud().auth.signInWithPassword({ email, password })).error);
   }, []);
 
   const signUp = useCallback(async (email: string, password: string, fullName?: string) => {
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await cloud().auth.signUp({
       email,
       password,
       options: { data: { full_name: fullName || null }, emailRedirectTo: appUrl("/") },
@@ -76,13 +88,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInAnonymously = useCallback(async () => {
-    check((await supabase.auth.signInAnonymously()).error);
+    check((await cloud().auth.signInAnonymously()).error);
   }, []);
 
   const signInWithGoogle = useCallback(async (returnTo = "/") => {
     check(
       (
-        await supabase.auth.signInWithOAuth({
+        await cloud().auth.signInWithOAuth({
           provider: "google",
           options: { redirectTo: appUrl(returnTo), queryParams: { prompt: "select_account" } },
         })
@@ -91,23 +103,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const sendPasswordReset = useCallback(async (email: string) => {
-    check((await supabase.auth.resetPasswordForEmail(email, { redirectTo: appUrl("/reset-password") })).error);
+    check((await cloud().auth.resetPasswordForEmail(email, { redirectTo: appUrl("/reset-password") })).error);
   }, []);
 
   const updatePassword = useCallback(async (password: string) => {
-    check((await supabase.auth.updateUser({ password })).error);
+    check((await cloud().auth.updateUser({ password })).error);
   }, []);
 
   const signOut = useCallback(async () => {
-    check((await supabase.auth.signOut()).error);
+    if (!isCloud) return cloudOnly();
+    check((await cloud().auth.signOut()).error);
   }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      user: toPulseUser(session?.user),
+      mode: isCloud ? "cloud" : "local",
+      user: isCloud ? toPulseUser(session?.user) : LOCAL_USER,
       session,
       loading,
-      googleEnabled: import.meta.env.VITE_GOOGLE_SIGNIN === "1",
+      googleEnabled: isCloud && import.meta.env.VITE_GOOGLE_SIGNIN === "1",
       signInWithPassword,
       signUp,
       signInAnonymously,

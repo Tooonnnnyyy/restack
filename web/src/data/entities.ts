@@ -1,14 +1,19 @@
 /**
- * [INPUT]: depends on supabase from ./supabase and row types from ./types
- * [OUTPUT]: provides `entities`, a Base44-SDK-shaped repository (list/filter/get/create/bulkCreate/update/delete/deleteMany) per table
- * [POS]: data-access boundary of web/src/data. Ported PULSE pages call entities.X exactly as they called base44.entities.X,
- *        so page code stays faithful to the Base44 original while Postgres + RLS enforce per-user access.
+ * [INPUT]: depends on supabase/isCloud from ./supabase, localTable from ./local, row types from ./types
+ * [OUTPUT]: provides `entities` — one Base44-SDK-shaped repository per table (list/filter/get/create/bulkCreate/update/
+ *           delete/deleteMany) — plus the Repository interface and Query type
+ * [POS]: data-access boundary of web/src/data. Pages call entities.X exactly as the Base44 original called
+ *        base44.entities.X. Two interchangeable backends sit behind it:
+ *        cloud = Postgres via Supabase (row-level security per user), local = IndexedDB on this device.
+ *        Local rows get the same column defaults as the SQL schema, so pages cannot tell the difference.
  * [PROTOCOL]: Update this header on change, then check CLAUDE.md
  */
-import { supabase } from "./supabase";
+import { isCloud, supabase } from "./supabase";
+import { localTable } from "./local";
 import type {
   AcademicTask,
   ActivitySession,
+  BreathingSession,
   CalendarConnection,
   CalendarEvent,
   CompanionConversation,
@@ -20,6 +25,7 @@ import type {
   HealthSample,
   Recommendation,
   RestDay,
+  SavedResource,
   TaskFeedback,
   UserProfile,
   XpEvent,
@@ -27,15 +33,33 @@ import type {
 
 /* ---------------------------------------------------------------- query --- */
 type Operator = { $gte?: unknown; $gt?: unknown; $lte?: unknown; $lt?: unknown; $ne?: unknown; $in?: unknown[] };
-export type Query = Record<string, unknown | Operator>;
+export type Query = Record<string, unknown>;
 export type ListOptions = { sort?: string; limit?: number };
-type Writable<T> = Partial<Omit<T, "id" | "user_id" | "created_date" | "updated_date">>;
+export type Writable<T> = Partial<Omit<T, "id" | "user_id" | "created_date" | "updated_date">>;
 
 const isOperator = (v: unknown): v is Operator =>
   !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).some((k) => k.startsWith("$"));
 
+const normalizeOptions = (sortOrOptions?: string | ListOptions, limit?: number): ListOptions =>
+  typeof sortOrOptions === "string" ? { sort: sortOrOptions, limit } : { ...sortOrOptions, limit: sortOrOptions?.limit ?? limit };
+
+export interface Repository<T extends { id: string }> {
+  readonly table: string;
+  list(sort?: string, limit?: number): Promise<T[]>;
+  filter(query: Query, sortOrOptions?: string | ListOptions, limit?: number): Promise<T[]>;
+  get(id: string): Promise<T>;
+  create(data: Writable<T>): Promise<T>;
+  bulkCreate(rows: Writable<T>[]): Promise<T[]>;
+  update(id: string, data: Writable<T>): Promise<T>;
+  delete(id: string): Promise<void>;
+  deleteMany(query: Query): Promise<void>;
+}
+
+/* ---------------------------------------------------------------- cloud --- */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function applyQuery(builder: any, query: Query) {
+type Builder = any;
+
+function applyQuery(builder: Builder, query: Query): Builder {
   let b = builder;
   for (const [field, value] of Object.entries(query)) {
     if (isOperator(value)) {
@@ -54,13 +78,9 @@ function applyQuery(builder: any, query: Query) {
   return b;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function applyListOptions(builder: any, { sort, limit }: ListOptions) {
+function applyOptions(builder: Builder, { sort, limit }: ListOptions): Builder {
   let b = builder;
-  if (sort) {
-    const desc = sort.startsWith("-");
-    b = b.order(desc ? sort.slice(1) : sort, { ascending: !desc });
-  }
+  if (sort) b = b.order(sort.replace(/^-/, ""), { ascending: !sort.startsWith("-") });
   if (limit) b = b.limit(limit);
   return b;
 }
@@ -70,66 +90,188 @@ function unwrap<T>({ data, error }: { data: T | null; error: { message: string }
   return data as T;
 }
 
-/* --------------------------------------------------------------- entity --- */
-export class Entity<T extends { id: string }> {
+class SupabaseRepository<T extends { id: string }> implements Repository<T> {
   constructor(readonly table: string) {}
-
-  /** list("-created_date", 50) — Base44 signature. */
-  async list(sort?: string, limit?: number): Promise<T[]> {
-    return unwrap(await applyListOptions(supabase.from(this.table).select("*"), { sort, limit }));
+  private from() {
+    return supabase!.from(this.table);
   }
-
-  /** filter(query, "-recorded_at", 20) or filter(query, { sort, limit }) — both Base44 forms. */
-  async filter(query: Query, sortOrOptions?: string | ListOptions, limit?: number): Promise<T[]> {
-    const options = typeof sortOrOptions === "string" ? { sort: sortOrOptions, limit } : { ...sortOrOptions };
-    return unwrap(await applyListOptions(applyQuery(supabase.from(this.table).select("*"), query), options));
+  async list(sort?: string, limit?: number) {
+    return unwrap<T[]>(await applyOptions(this.from().select("*"), { sort, limit }));
   }
-
-  async get(id: string): Promise<T> {
-    return unwrap(await supabase.from(this.table).select("*").eq("id", id).single());
+  async filter(query: Query, sortOrOptions?: string | ListOptions, limit?: number) {
+    return unwrap<T[]>(await applyOptions(applyQuery(this.from().select("*"), query), normalizeOptions(sortOrOptions, limit)));
   }
-
-  async create(data: Writable<T>): Promise<T> {
-    return unwrap(await supabase.from(this.table).insert(data as never).select("*").single());
+  async get(id: string) {
+    return unwrap<T>(await this.from().select("*").eq("id", id).single());
   }
-
-  async bulkCreate(rows: Writable<T>[]): Promise<T[]> {
+  async create(data: Writable<T>) {
+    return unwrap<T>(await this.from().insert(data as never).select("*").single());
+  }
+  async bulkCreate(rows: Writable<T>[]) {
     if (!rows.length) return [];
-    return unwrap(await supabase.from(this.table).insert(rows as never).select("*"));
+    return unwrap<T[]>(await this.from().insert(rows as never).select("*"));
   }
-
-  async update(id: string, data: Writable<T>): Promise<T> {
-    return unwrap(await supabase.from(this.table).update(data as never).eq("id", id).select("*").single());
+  async update(id: string, data: Writable<T>) {
+    return unwrap<T>(await this.from().update(data as never).eq("id", id).select("*").single());
   }
-
-  async delete(id: string): Promise<void> {
-    unwrap(await supabase.from(this.table).delete().eq("id", id));
+  async delete(id: string) {
+    unwrap(await this.from().delete().eq("id", id));
   }
-
-  async deleteMany(query: Query): Promise<void> {
+  async deleteMany(query: Query) {
     if (!Object.keys(query).length) throw new Error(`deleteMany on ${this.table} needs a filter`);
-    unwrap(await applyQuery(supabase.from(this.table).delete(), query));
+    unwrap(await applyQuery(this.from().delete(), query));
+  }
+}
+
+/* ---------------------------------------------------------------- local --- */
+export const LOCAL_USER_ID = "00000000-0000-4000-8000-000000000001";
+
+/** Mirrors the SQL column defaults in supabase/migrations, so local rows look like cloud rows. */
+const DEFAULTS: Record<string, () => Record<string, unknown>> = {
+  user_profiles: () => ({
+    chronotype: "neutral",
+    baseline_energy: 6,
+    wake_time: "07:30",
+    sleep_time: "23:30",
+    study_periods: [],
+    reminder_morning: true,
+    reminder_midday: true,
+    reminder_afternoon: true,
+    reminder_evening: true,
+    is_demo: false,
+    plan: "free",
+    trial_used: false,
+  }),
+  calendar_connections: () => ({ enabled: true }),
+  calendar_events: () => ({ event_type: "personal", all_day: false }),
+  academic_tasks: () => ({ cognitive_demand: "medium", duration_minutes: 30, status: "todo", priority: "medium", ai_assisted: false }),
+  energy_check_ins: () => ({ recorded_at: new Date().toISOString() }),
+  task_feedback: () => ({ recorded_at: new Date().toISOString() }),
+  recommendations: () => ({ recommended_at: new Date().toISOString() }),
+  companion_conversations: () => ({ message_count: 0 }),
+  companion_messages: () => ({ kind: "text" }),
+  energy_activities: () => ({ is_custom: true }),
+  activity_sessions: () => ({ started_at: new Date().toISOString() }),
+  xp_events: () => {
+    const d = new Date();
+    return { day: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` };
+  },
+  breathing_sessions: () => ({ recorded_at: new Date().toISOString() }),
+  saved_resources: () => ({ saved_at: new Date().toISOString() }),
+};
+
+const comparable = (v: unknown) => (v instanceof Date ? v.toISOString() : v);
+
+function matches(row: Record<string, unknown>, query: Query) {
+  return Object.entries(query).every(([field, expected]) => {
+    const actual = comparable(row[field]) as string | number | null | undefined;
+    if (isOperator(expected)) {
+      const cmp = (x: unknown) => comparable(x) as string | number;
+      if (expected.$gte !== undefined && !(actual != null && actual >= cmp(expected.$gte))) return false;
+      if (expected.$gt !== undefined && !(actual != null && actual > cmp(expected.$gt))) return false;
+      if (expected.$lte !== undefined && !(actual != null && actual <= cmp(expected.$lte))) return false;
+      if (expected.$lt !== undefined && !(actual != null && actual < cmp(expected.$lt))) return false;
+      if (expected.$ne !== undefined && actual === (expected.$ne ?? null)) return false;
+      if (expected.$in !== undefined && !expected.$in.includes(actual)) return false;
+      return true;
+    }
+    if (expected === null) return actual === null || actual === undefined;
+    return actual === expected;
+  });
+}
+
+function sortRows<T>(rows: T[], sort?: string) {
+  if (!sort) return rows;
+  const field = sort.replace(/^-/, "");
+  const dir = sort.startsWith("-") ? -1 : 1;
+  return [...rows].sort((a, b) => {
+    const x = (a as Record<string, unknown>)[field] as string | number | null;
+    const y = (b as Record<string, unknown>)[field] as string | number | null;
+    if (x === y) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return x < y ? -dir : dir;
+  });
+}
+
+class LocalRepository<T extends { id: string }> implements Repository<T> {
+  private readonly store;
+  constructor(readonly table: string) {
+    this.store = localTable<T>(table);
+  }
+  private stamp(data: Writable<T>): T {
+    const now = new Date().toISOString();
+    return {
+      ...(DEFAULTS[this.table]?.() ?? {}),
+      ...data,
+      id: crypto.randomUUID(),
+      user_id: LOCAL_USER_ID,
+      created_date: now,
+      updated_date: now,
+    } as unknown as T;
+  }
+  async list(sort?: string, limit?: number) {
+    const rows = sortRows(await this.store.all(), sort);
+    return limit ? rows.slice(0, limit) : rows;
+  }
+  async filter(query: Query, sortOrOptions?: string | ListOptions, limit?: number) {
+    const { sort, limit: max } = normalizeOptions(sortOrOptions, limit);
+    const rows = sortRows((await this.store.all()).filter((r) => matches(r as Record<string, unknown>, query)), sort);
+    return max ? rows.slice(0, max) : rows;
+  }
+  async get(id: string) {
+    const row = await this.store.get(id);
+    if (!row) throw new Error(`${this.table} ${id} not found`);
+    return row;
+  }
+  async create(data: Writable<T>) {
+    const row = this.stamp(data);
+    await this.store.putMany([row]);
+    return row;
+  }
+  async bulkCreate(rows: Writable<T>[]) {
+    const stamped = rows.map((r) => this.stamp(r));
+    await this.store.putMany(stamped);
+    return stamped;
+  }
+  async update(id: string, data: Writable<T>) {
+    const row = { ...(await this.get(id)), ...data, updated_date: new Date().toISOString() } as T;
+    await this.store.putMany([row]);
+    return row;
+  }
+  async delete(id: string) {
+    await this.store.removeMany([id]);
+  }
+  async deleteMany(query: Query) {
+    if (!Object.keys(query).length) throw new Error(`deleteMany on ${this.table} needs a filter`);
+    const ids = (await this.store.all()).filter((r) => matches(r as Record<string, unknown>, query)).map((r) => r.id);
+    await this.store.removeMany(ids);
   }
 }
 
 /* ------------------------------------------------------------- registry --- */
+const repo = <T extends { id: string }>(table: string): Repository<T> =>
+  isCloud ? new SupabaseRepository<T>(table) : new LocalRepository<T>(table);
+
 export const entities = {
-  UserProfile: new Entity<UserProfile>("user_profiles"),
-  CalendarEvent: new Entity<CalendarEvent>("calendar_events"),
-  AcademicTask: new Entity<AcademicTask>("academic_tasks"),
-  EnergyCheckIn: new Entity<EnergyCheckIn>("energy_check_ins"),
-  EnergyPrediction: new Entity<EnergyPrediction>("energy_predictions"),
-  TaskFeedback: new Entity<TaskFeedback>("task_feedback"),
-  CompanionConversation: new Entity<CompanionConversation>("companion_conversations"),
-  CompanionMessage: new Entity<CompanionMessage>("companion_messages"),
-  Recommendation: new Entity<Recommendation>("recommendations"),
-  EnergyActivity: new Entity<EnergyActivity>("energy_activities"),
-  ActivitySession: new Entity<ActivitySession>("activity_sessions"),
-  XpEvent: new Entity<XpEvent>("xp_events"),
-  RestDay: new Entity<RestDay>("rest_days"),
-  HealthSample: new Entity<HealthSample>("health_samples"),
-  CalendarConnection: new Entity<CalendarConnection>("calendar_connections"),
-  DeviceToken: new Entity<DeviceToken>("device_tokens"),
+  UserProfile: repo<UserProfile>("user_profiles"),
+  CalendarEvent: repo<CalendarEvent>("calendar_events"),
+  AcademicTask: repo<AcademicTask>("academic_tasks"),
+  EnergyCheckIn: repo<EnergyCheckIn>("energy_check_ins"),
+  EnergyPrediction: repo<EnergyPrediction>("energy_predictions"),
+  TaskFeedback: repo<TaskFeedback>("task_feedback"),
+  CompanionConversation: repo<CompanionConversation>("companion_conversations"),
+  CompanionMessage: repo<CompanionMessage>("companion_messages"),
+  Recommendation: repo<Recommendation>("recommendations"),
+  EnergyActivity: repo<EnergyActivity>("energy_activities"),
+  ActivitySession: repo<ActivitySession>("activity_sessions"),
+  XpEvent: repo<XpEvent>("xp_events"),
+  RestDay: repo<RestDay>("rest_days"),
+  HealthSample: repo<HealthSample>("health_samples"),
+  CalendarConnection: repo<CalendarConnection>("calendar_connections"),
+  DeviceToken: repo<DeviceToken>("device_tokens"),
+  BreathingSession: repo<BreathingSession>("breathing_sessions"),
+  SavedResource: repo<SavedResource>("saved_resources"),
 };
 
 export type Entities = typeof entities;

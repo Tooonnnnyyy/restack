@@ -1,7 +1,7 @@
 /**
  * [INPUT]: none
- * [OUTPUT]: provides XP_RULES and the XpAction union — how much XP each action earns
- * [POS]: tuning table of web/src/features/gamification. xp.ts reads it on every award; derive.ts never does (it sums facts).
+ * [OUTPUT]: provides XP_RULES, xpLabelFor and the XpAction union — how much XP each action earns and its display label
+ * [POS]: tuning table of web/src/features/gamification; xp.ts reads XP amounts on award and derive.ts reads labels for recent items
  * [PROTOCOL]: Update this header on change, then check CLAUDE.md
  */
 export type XpAction =
@@ -9,6 +9,7 @@ export type XpAction =
   | "task_complete"
   | "subtask_complete"
   | "session_complete"
+  | "feedback"
   | "feedback_logged"
   | "plan_accepted"
   | "replan"
@@ -25,11 +26,18 @@ const byMinutes = (base: number, perTen: number, cap: number) => (minutes: numbe
 
 export const XP_RULES: Record<XpAction, XpRule> = {
   checkin: { label: "Energy check-in", xp: () => 10 },
-  task_complete: { label: "Task complete", xp: byMinutes(20, 2, 60) },
-  subtask_complete: { label: "Step complete", xp: () => 8 },
-  session_complete: { label: "Boost session", xp: byMinutes(10, 1, 25) },
-  feedback_logged: { label: "Session logged", xp: () => 6 },
+  task_complete: { label: "Task completed", xp: byMinutes(20, 2, 60) },
+  subtask_complete: { label: "Step completed", xp: () => 8 },
+  session_complete: { label: "Study session completed", xp: byMinutes(10, 1, 25) },
+  feedback: { label: "Session feedback logged", xp: () => 6 },
+  feedback_logged: { label: "Session feedback logged", xp: () => 6 },
   plan_accepted: { label: "Plan accepted", xp: () => 5 },
   replan: { label: "Re-planned after a crash", xp: () => 10 },
   health_sync: { label: "Body data synced", xp: () => 5 },
 };
+
+export function xpLabelFor(action: string, note?: string | null): string {
+  const trimmed = note?.trim();
+  if (trimmed) return trimmed;
+  return XP_RULES[action as XpAction]?.label ?? action;
+}

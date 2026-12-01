@@ -41,6 +41,8 @@ export interface UserProfile extends BaseRecord {
   timezone: string | null;
   plan: "free" | "pro";
   pro_since: string | null;
+  pro_until: string | null;
+  trial_used: boolean;
 }
 
 export type CalendarSource = "sample" | "manual" | "google" | "ics" | "pulse" | "demo";
@@ -76,6 +78,7 @@ export interface AcademicTask extends BaseRecord {
   completed_at: string | null;
   scheduled_start: string | null;
   scheduled_end: string | null;
+  category: string | null;
 }
 
 export interface EnergyCheckIn extends BaseRecord {
@@ -157,6 +160,8 @@ export interface ActivitySession extends BaseRecord {
   focus_before: number | null;
   focus_after: number | null;
   status: string | null;
+  category: string | null;
+  duration_minutes: number | null;
 }
 
 export interface XpEvent extends BaseRecord {
@@ -207,4 +212,23 @@ export interface DeviceToken extends BaseRecord {
   token_prefix: string;
   last_used_at: string | null;
   revoked_at: string | null;
+}
+
+export type BreathingTechnique = "box" | "four_seven_eight" | "physiological_sigh" | "coherent";
+
+export interface BreathingSession extends BaseRecord {
+  technique: BreathingTechnique;
+  cycles: number;
+  seconds: number;
+  mood_before: number | null;
+  mood_after: number | null;
+  heart_rate_before: number | null;
+  heart_rate_after: number | null;
+  recorded_at: string;
+}
+
+export interface SavedResource extends BaseRecord {
+  resource_id: string;
+  note: string | null;
+  saved_at: string;
 }

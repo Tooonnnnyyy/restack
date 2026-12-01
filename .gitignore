@@ -11,3 +11,6 @@ web/node_modules/
 web/dist/
 supabase/.temp/
 supabase/.branches/
+.port/
+web/public/models/
+web/public/ort/

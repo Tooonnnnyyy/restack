@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on entities from @/data/entities and the pure model from ./model
+ * [INPUT]: depends on entities from @/data/entities, the pure model from ./model and the body signal from @/features/health
  * [OUTPUT]: provides getProfile, ensureProfile, refreshPredictions, loadDashboard, loadDemoData,
  *           ensureDemoCalendar, reconnectDemoCalendar, disconnectDemoCalendar
  * [POS]: I/O half of web/src/features/pulse, ported 1:1 from pulseData-CHiF4Fes.js.
@@ -10,6 +10,8 @@
 import { entities } from "@/data/entities";
 import type { AcademicTask, CalendarEvent, EnergyCheckIn, EnergyPrediction, TaskFeedback, UserProfile } from "@/data/types";
 import { adjustPredictions, buildPredictions, dateKey, demoSeed, isSameDate, isSameDay, sampleTimetable } from "./model";
+import { applyBodySignal } from "@/features/health/readiness";
+import { loadReadiness } from "@/features/health/store";
 
 /* ---------------------------------------------------------------- profile --- */
 export async function getProfile(): Promise<UserProfile | null> {
@@ -68,7 +70,10 @@ export async function disconnectDemoCalendar(profile: UserProfile | null) {
 /** Today's hourly prediction, cached in energy_predictions and rewritten only when the model output moved. */
 export async function refreshPredictions(profile: UserProfile | null, checkIns: EnergyCheckIn[] = []) {
   const today = dateKey();
-  const { rows, confidence } = adjustPredictions(buildPredictions(profile), checkIns);
+  const adjusted = adjustPredictions(buildPredictions(profile), checkIns);
+  const readiness = await loadReadiness().catch(() => null);
+  const rows = applyBodySignal(adjusted.rows, readiness);
+  const confidence = Math.min(0.95, adjusted.confidence + (readiness ? 0.1 * readiness.confidence : 0));
   const next = rows.map((row) => ({ ...row, prediction_date: today, confidence, source: "model" }));
   if (!next.length) return [] as Pick<EnergyPrediction, "hour" | "predicted_energy">[];
   const stored = await entities.EnergyPrediction.filter({ prediction_date: today });

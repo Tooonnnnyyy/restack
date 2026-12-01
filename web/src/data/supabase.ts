@@ -1,23 +1,22 @@
 /**
  * [INPUT]: depends on @supabase/supabase-js; reads VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
- * [OUTPUT]: provides the single shared Supabase client and functionsUrl()
- * [POS]: transport root of web/src/data. entities.ts, auth.tsx and every integration talk to the backend through this client.
+ * [OUTPUT]: provides `supabase` (the shared client, or null in local mode), `isCloud` and functionsUrl()
+ * [POS]: transport root of web/src/data. Cloud mode exists only when both env values are set; otherwise PULSE runs
+ *        local-first (IndexedDB, see ./local.ts) and nothing leaves the device.
  * [PROTOCOL]: Update this header on change, then check CLAUDE.md
  */
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
-if (!url || !key) {
-  throw new Error("Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY. Copy web/.env.example to web/.env.local.");
-}
+export const supabase: SupabaseClient | null =
+  url && key ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 
-export const supabase = createClient(url, key, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-});
+export const isCloud = supabase !== null;
 
-/** Public base URL of the Edge Functions, used for links that leave the app (webcal feeds, iOS Shortcut). */
+/** Public URL of an Edge Function (webcal feeds, the iOS Shortcut endpoint). Cloud mode only. */
 export function functionsUrl(name: string) {
-  return `${url!.replace(/\/$/, "")}/functions/v1/${name}`;
+  if (!url) throw new Error("Edge functions need cloud mode (VITE_SUPABASE_URL).");
+  return `${url.replace(/\/$/, "")}/functions/v1/${name}`;
 }

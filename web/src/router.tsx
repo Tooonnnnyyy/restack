@@ -24,6 +24,8 @@ import { InsightsPage } from "@/routes/insights";
 import { ConnectionsPage } from "@/routes/connections";
 import { HealthPage } from "@/routes/health";
 import { ProPage } from "@/routes/pro";
+import { BreathePage } from "@/routes/breathe";
+import { ImportPage } from "@/routes/import";
 
 type ReturnToSearch = { returnTo?: string };
 const validateReturnTo = (search: Record<string, unknown>): ReturnToSearch => ({
@@ -55,6 +57,8 @@ const appRoutes = [
   createRoute({ getParentRoute: () => authedRoute, path: "/connections", component: ConnectionsPage }),
   createRoute({ getParentRoute: () => authedRoute, path: "/health", component: HealthPage }),
   createRoute({ getParentRoute: () => authedRoute, path: "/pro", component: ProPage }),
+  createRoute({ getParentRoute: () => authedRoute, path: "/breathe", component: BreathePage }),
+  createRoute({ getParentRoute: () => authedRoute, path: "/import", component: ImportPage }),
 ];
 
 const routeTree = rootRoute.addChildren([...publicRoutes, authedRoute.addChildren(appRoutes)]);
