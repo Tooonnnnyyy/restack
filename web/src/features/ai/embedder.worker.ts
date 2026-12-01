@@ -14,7 +14,8 @@ let extractor: FeatureExtractionPipeline | null = null;
 async function init(base: string, modelId: string) {
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
-  env.localModelPath = `${base}models/`;
+  // v4 checks local files only when localModelPath is a path, not a full URL.
+  env.localModelPath = `${new URL(base).pathname}models/`;
   if (env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths = `${base}ort/`;
   const hasWebGpu = typeof navigator !== "undefined" && "gpu" in navigator;
   const load = (device: "webgpu" | "wasm") =>

@@ -13,12 +13,27 @@ import { adjustPredictions, buildPredictions, dateKey, demoSeed, isSameDate, isS
 import { applyBodySignal } from "@/features/health/readiness";
 import { loadReadiness } from "@/features/health/store";
 
+/* ------------------------------------------------------------------ locks --- */
+// React StrictMode and parallel cards call these at the same time; one in-flight promise per key keeps them idempotent.
+const inflight = new Map<string, Promise<unknown>>();
+function single<T>(key: string, run: () => Promise<T>): Promise<T> {
+  const running = inflight.get(key) as Promise<T> | undefined;
+  if (running) return running;
+  const next = run().finally(() => inflight.delete(key));
+  inflight.set(key, next);
+  return next;
+}
+
 /* ---------------------------------------------------------------- profile --- */
 export async function getProfile(): Promise<UserProfile | null> {
   return (await entities.UserProfile.list("-created_date", 5))[0] ?? null;
 }
 
-export async function ensureProfile(user?: { full_name?: string | null } | null): Promise<UserProfile> {
+export function ensureProfile(user?: { full_name?: string | null } | null): Promise<UserProfile> {
+  return single("profile", () => createProfileOnce(user));
+}
+
+async function createProfileOnce(user?: { full_name?: string | null } | null): Promise<UserProfile> {
   const existing = await getProfile();
   if (existing) return existing;
   try {
@@ -45,7 +60,11 @@ const setDemoConnected = (profile: UserProfile | null, connected: boolean) =>
   profile?.id ? entities.UserProfile.update(profile.id, { demo_calendar_connected: connected }) : null;
 
 /** New students get the sample timetable until they turn it off or connect a real calendar. */
-export async function ensureDemoCalendar(profile: UserProfile | null) {
+export function ensureDemoCalendar(profile: UserProfile | null) {
+  return single("demo-calendar", () => seedDemoCalendarOnce(profile));
+}
+
+async function seedDemoCalendarOnce(profile: UserProfile | null) {
   if (profile?.demo_calendar_connected === false) return false;
   if (profile?.demo_calendar_connected !== true) {
     const existing = await entities.CalendarEvent.filter({ source: "sample" }, { limit: 1 });
@@ -68,7 +87,11 @@ export async function disconnectDemoCalendar(profile: UserProfile | null) {
 
 /* ------------------------------------------------------------- predictions --- */
 /** Today's hourly prediction, cached in energy_predictions and rewritten only when the model output moved. */
-export async function refreshPredictions(profile: UserProfile | null, checkIns: EnergyCheckIn[] = []) {
+export function refreshPredictions(profile: UserProfile | null, checkIns: EnergyCheckIn[] = []) {
+  return single("predictions", () => writePredictions(profile, checkIns));
+}
+
+async function writePredictions(profile: UserProfile | null, checkIns: EnergyCheckIn[]) {
   const today = dateKey();
   const adjusted = adjustPredictions(buildPredictions(profile), checkIns);
   const readiness = await loadReadiness().catch(() => null);
@@ -103,7 +126,7 @@ export interface DashboardData {
 }
 
 export async function loadDashboard(): Promise<DashboardData> {
-  const profile = await getProfile();
+  const profile = await ensureProfile();
   await ensureDemoCalendar(profile);
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
