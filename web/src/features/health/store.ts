@@ -41,7 +41,7 @@ export async function saveSamples(rows: NewSample[]) {
 
 /**
  * iPhone Shortcut format (URL fragment, never sent to a server):
- *   https://<app>/import#d=<base64url of {"v":1,"samples":[{"m":"heart_rate","v":62,"s":"2026-11-30T07:00:00-05:00"}]}>
+ *   https://<app>/import#d=<base64url of {"v":1,"k":"<shortcut key>","samples":[{"m":"heart_rate","v":62,"s":"2026-11-30T07:00:00-05:00"}]}>
  */
 export const SHORTCUT_FORMAT = { version: 1, metrics: METRICS };
 
@@ -55,12 +55,27 @@ const UNITS: Record<HealthMetric, string> = {
   respiratory_rate: "breaths/min",
 };
 
+const KEY_STORAGE = "pulse:shortcut-key";
+
+/** Per-device pairing key the Shortcut must send back, so a random link cannot write data into this device. */
+export function shortcutKey() {
+  let key = localStorage.getItem(KEY_STORAGE);
+  if (!key) {
+    key = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(KEY_STORAGE, key);
+  }
+  return key;
+}
+
 export function parseShortcutPayload(hash: string): NewSample[] {
   const encoded = new URLSearchParams(hash.replace(/^#/, "")).get("d");
   if (!encoded) return [];
   const json = new TextDecoder().decode(Uint8Array.from(atob(encoded.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
-  const payload = JSON.parse(json) as { v?: number; samples?: { m: string; v: number; s: string; e?: string; d?: string }[] };
+  const payload = JSON.parse(json) as { v?: number; k?: string; samples?: { m: string; v: number; s: string; e?: string; d?: string }[] };
   if (payload.v !== 1 || !Array.isArray(payload.samples)) throw new Error("Unknown Shortcut format.");
+  if (!payload.k || payload.k !== localStorage.getItem(KEY_STORAGE)) {
+    throw new Error("This link is not paired with this device. Copy your Shortcut key from Body data into the Shortcut.");
+  }
   return payload.samples
     .filter((s) => METRICS.includes(s.m as HealthMetric) && Number.isFinite(Number(s.v)) && !Number.isNaN(Date.parse(s.s)))
     .slice(0, 5000)

@@ -18,7 +18,7 @@ import { formatShortDate } from "@/lib/format";
 import { HeartRateScan } from "@/features/health/HeartRateScan";
 import { readAppleHealthExport } from "@/features/health/appleHealth";
 import { computeReadiness } from "@/features/health/readiness";
-import { loadSamples, saveSamples } from "@/features/health/store";
+import { loadSamples, saveSamples, shortcutKey } from "@/features/health/store";
 
 const SHORTCUT_GUIDE = "https://github.com/Tooonnnnyyy/restack/blob/main/docs/APPLE-HEALTH-SHORTCUT.md";
 
@@ -130,6 +130,9 @@ export function HealthPage() {
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             A Shortcut reads last night's sleep, resting heart rate and HRV from Apple Health and opens PULSE with them. Run it each morning, or let an automation run it when you turn off your alarm.
+          </p>
+          <p className="mt-3 text-sm">
+            Your Shortcut key: <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs">{shortcutKey()}</code>
           </p>
           <Button variant="outline" asChild className="mt-4">
             <a href={SHORTCUT_GUIDE} target="_blank" rel="noreferrer">

@@ -45,7 +45,7 @@ export function computeReadiness(samples: HealthSample[], now: Date = new Date()
       key: "sleep",
       label: "Sleep",
       value: `${Math.floor(lastNight / 60)}h ${Math.round(lastNight % 60)}m`,
-      score: clamp(Math.round((lastNight / 480) * 100), 0, 100),
+      score: clamp(Math.round(((lastNight - 240) / 240) * 100), 0, 100),
     });
   }
 
