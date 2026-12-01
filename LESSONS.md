@@ -1,9 +1,12 @@
 # LESSONS
 
-- Figma plugin API: passing `opacity` inside the paint given to `setBoundVariableForPaint` is dropped. Spread the returned paint and set `opacity` after: `{...paint, opacity: 0.1}`.
+- Figma plugin API: passing `opacity` inside the paint given to `setBoundVariableForPaint` is dropped. Spread the returned paint and set `opacity` after.
 - Figma plugin API: text nodes have no padding. Space a heading with the parent's `itemSpacing`.
-- A failed `use_figma` script leaves no partial nodes; check the page once, then retry the fixed script.
-- Chrome speech synthesis sometimes never fires `onend`. Every utterance needs a timeout guard, and long text is spoken sentence by sentence.
-- Spoken times that end in "p.m." plus a sentence period read as "p.m.." in the transcript; collapse double periods.
-- Figma: a variable-bound paint with opacity, set in the same script that creates the node, renders opaque. Re-assign `{...boundPaint, opacity}` in a later script, and give the paint the token's real base colour so an unresolved binding still looks right.
-- Figma: `arcData` on a stroked ellipse draws a wedge, not a progress arc. Draw the arc as an SVG path with a round cap.
+- Chrome speech synthesis sometimes never fires `onend`. Every utterance needs a timeout guard.
+- The session scratchpad can be wiped (reboot). Keep anything needed across hours inside the repo, gitignored if private (`.port/`).
+- Headless agent CLIs abort on any permission prompt. Give them a read-only allow list plus one exact command, and keep
+  their sources inside the workspace.
+- Owner RLS policies let a user write every column of their row. Guard paid-entitlement columns with a trigger, and keep
+  "already used" history in a table the user cannot delete.
+- Anything that writes data from a link (URL fragment imports) needs a per-device key and a confirm step.
+- Docker Desktop with Kubernetes on uses most of a 4 GB VM; start Supabase with studio, storage, analytics and realtime off.

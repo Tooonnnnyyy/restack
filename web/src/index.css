@@ -1,0 +1,127 @@
+/*
+ * [INPUT]: depends on Tailwind 3 directives and @fontsource Inter + Plus Jakarta Sans (imported in main.tsx)
+ * [OUTPUT]: provides the PULSE light and dark HSL tokens and the base element styles
+ * [POS]: single token source of web/. Values are copied from the deployed Base44 PULSE stylesheet.
+ * [PROTOCOL]: Update this header on change, then check CLAUDE.md
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 226 100% 97%;
+    --accent-foreground: 245 58% 51%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 243 75% 59%;
+    --radius: 1rem;
+    --teal: 175 84% 32%;
+    --teal-tint: 167 85% 89%;
+    --lavender: 234 89% 74%;
+    --lavender-tint: 226 100% 97%;
+    --surface-2: 210 40% 96%;
+    --energy-low: 234 89% 90%;
+    --energy-low-ink: 245 58% 45%;
+    --energy-mid: 40 92% 85%;
+    --energy-mid-ink: 30 80% 26%;
+    --energy-high: 167 80% 85%;
+    --energy-high-ink: 176 84% 24%;
+    --chart-1: 243 75% 59%;
+    --chart-2: 175 84% 32%;
+    --chart-3: 222 47% 11%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 340 75% 60%;
+    --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 243 75% 59%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 226 100% 97%;
+    --sidebar-accent-foreground: 245 58% 51%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 243 75% 59%;
+  }
+
+  .dark {
+    --background: 222 47% 8%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 234 89% 74%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 235 40% 20%;
+    --accent-foreground: 226 100% 94%;
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 217 33% 22%;
+    --input: 217 33% 22%;
+    --ring: 234 89% 74%;
+    --surface-2: 217 33% 17%;
+    --lavender: 234 89% 74%;
+    --lavender-tint: 235 40% 20%;
+    --teal: 167 76% 55%;
+    --teal-tint: 176 45% 18%;
+    --energy-low: 235 40% 22%;
+    --energy-low-ink: 226 100% 88%;
+    --energy-mid: 38 60% 26%;
+    --energy-mid-ink: 43 90% 78%;
+    --energy-high: 176 45% 22%;
+    --energy-high-ink: 167 80% 78%;
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 234 89% 74%;
+    --sidebar-primary-foreground: 222 47% 11%;
+    --sidebar-accent: 235 40% 20%;
+    --sidebar-accent-foreground: 226 100% 94%;
+    --sidebar-border: 217 33% 22%;
+    --sidebar-ring: 234 89% 74%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    font-family: var(--font-body);
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}

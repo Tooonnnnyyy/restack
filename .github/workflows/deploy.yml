@@ -1,0 +1,62 @@
+# [INPUT]: web/ (Vite app), legacy/restack-v1/index.html; optional repository variables PULSE_SUPABASE_URL,
+#          PULSE_SUPABASE_PUBLISHABLE_KEY, PULSE_GOOGLE_CLIENT_ID (all public values, never secrets)
+# [OUTPUT]: the PULSE site on GitHub Pages at https://tooonnnnyyy.github.io/restack/
+# [POS]: the only deploy path of the repo. Without the Supabase variables the site runs local-first (IndexedDB).
+# [PROTOCOL]: Update this header on change, then check CLAUDE.md
+name: Deploy PULSE to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build
+        env:
+          VITE_BASE: /restack/
+          VITE_SUPABASE_URL: ${{ vars.PULSE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PULSE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.PULSE_GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_SIGNIN: ${{ vars.PULSE_GOOGLE_SIGNIN }}
+      - name: SPA fallback and legacy app
+        run: |
+          cp dist/index.html dist/404.html
+          mkdir -p dist/legacy
+          cp ../legacy/restack-v1/index.html dist/legacy/restack-v1.html
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

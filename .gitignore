@@ -2,3 +2,15 @@
 .DS_Store
 .omc/
 **/.omc/
+
+# local env and build output
+.env
+.env.local
+**/.env.local
+web/node_modules/
+web/dist/
+supabase/.temp/
+supabase/.branches/
+.port/
+web/public/models/
+web/public/ort/
