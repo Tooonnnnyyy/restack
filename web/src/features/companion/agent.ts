@@ -14,7 +14,7 @@ import { getGamification } from "@/features/gamification/xp";
 import { loadReadiness } from "@/features/health/store";
 import { checkInEnergy5, ENERGY_LABELS, nearestPrediction, parseClock } from "@/features/pulse/model";
 import { freeWindowsFromNow, planBlocks, rankTasks, type FreeWindow, type PlannedBlock } from "@/features/pulse/recommendation";
-import { crashReplan } from "@/features/pulse/replan";
+import { crashReplan, isPulseBlock } from "@/features/pulse/replan";
 import { loadDashboard, type DashboardData } from "@/features/pulse/store";
 import { capacityStatus, minutesDueBy } from "@/features/pulse/workload";
 import { deadlineLabel, formatMinutes, formatShortDate, formatTime, greeting } from "@/lib/format";
@@ -63,6 +63,7 @@ export async function classifyIntent(message: string): Promise<Intent> {
 /* --------------------------------------------------------------- context --- */
 interface Context extends DashboardData {
   now: Date;
+  planned: DashboardData["events"];
   energy: number;
   energySource: string;
   windows: FreeWindow[];
@@ -87,8 +88,9 @@ async function context(): Promise<Context> {
     now,
     energy,
     energySource: logged != null && data.checkIn ? `your ${formatTime(data.checkIn.recorded_at)} check-in` : "your predicted curve",
-    windows: freeWindowsFromNow(data.events, { now, sleep, minMinutes: 20 }),
-    tomorrowWindows: freeWindowsFromNow(data.tomorrowEvents, { now: tomorrow, wake, sleep, minMinutes: 20 }),
+    planned: data.events.filter((e) => isPulseBlock(e) && new Date(e.end_time) > now).sort((a, b) => +new Date(a.start_time) - +new Date(b.start_time)),
+    windows: freeWindowsFromNow(data.events.filter((e) => !isPulseBlock(e)), { now, sleep, minMinutes: 20 }),
+    tomorrowWindows: freeWindowsFromNow(data.tomorrowEvents.filter((e) => !isPulseBlock(e)), { now: tomorrow, wake, sleep, minMinutes: 20 }),
     open: data.tasks.filter((t) => t.status !== "done" && !t.parent_task_id),
   };
 }
@@ -125,8 +127,22 @@ export async function confirmPending(message: string): Promise<string | null> {
   }
   if (!pending || Date.now() - pending.at > 30 * 6e4) return null;
   localStorage.removeItem(PENDING_KEY);
+  // Replace earlier PULSE blocks that have not started yet, then write the new plan as calendar study blocks.
+  const now = new Date().toISOString();
+  const upcoming = await entities.CalendarEvent.filter({ start_time: { $gte: now } }, { limit: 500 });
+  for (const event of upcoming.filter(isPulseBlock)) await entities.CalendarEvent.delete(event.id);
   for (const block of pending.blocks) {
     await entities.AcademicTask.update(block.taskId, { scheduled_start: block.start, scheduled_end: block.end, status: "todo" });
+    await entities.CalendarEvent.create({
+      title: block.title,
+      event_type: "study",
+      start_time: block.start,
+      end_time: block.end,
+      notes: "Planned by PULSE Companion.",
+      source: "pulse",
+      task_id: block.taskId,
+      all_day: false,
+    });
   }
   const list = pending.blocks.map((b) => `• ${formatTime(b.start)} ${b.title}`).join("\n");
   return `Done — it's on your schedule:\n${list}\nYou'll see the blocks on My Schedule, and Connections can send them to your calendar.`;
@@ -139,7 +155,15 @@ function bestNext(ctx: Context) {
   return { ranked, window: windows[0] ?? null, today: ctx.windows.length > 0 };
 }
 
+function plannedReply(ctx: Context) {
+  const current = ctx.planned[0];
+  const isNow = new Date(current.start_time) <= ctx.now;
+  const rest = ctx.planned.slice(1, 4).map((e) => `• ${formatTime(e.start_time)} ${e.title}`).join("\n");
+  return `${isNow ? "Right now" : `Next, at ${formatTime(current.start_time)}`}: ${current.title} (until ${formatTime(current.end_time)}) — that's your plan.${rest ? `\nAfter that:\n${rest}` : ""}\nEnergy ${ctx.energy}/5. Not feeling it? Say "I'm crashing" and I'll re-plan, or "plan my evening" for a fresh plan.`;
+}
+
 function nextReply(ctx: Context) {
+  if (ctx.planned.length) return plannedReply(ctx);
   if (!ctx.open.length) return "You have no open tasks. Tell me what's coming up (for example: \"CHM 1321 lab report, 2h, due Friday\") and I'll set it up.";
   const { ranked, window, today } = bestNext(ctx);
   const best = ranked[0];
