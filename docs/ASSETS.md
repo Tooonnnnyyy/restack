@@ -17,6 +17,12 @@ Every place a PULSE / ReStack / DP Breath asset lives. Links only; files stay wh
 | ReStack Figma design file (v1 + v2 screens, components) | https://www.figma.com/design/UBO04RHjuqSvWJViH83GS2 |
 | ReStack clickable prototype (iPhone 17 Pro) | https://www.figma.com/proto/UBO04RHjuqSvWJViH83GS2?node-id=36-2&starting-point-node-id=36-2&scaling=scale-down |
 
+## Accounts and consoles
+| What | Link |
+|---|---|
+| Google sign-in for Google Calendar (project "Planning With AI", client "PULSE web") | https://console.cloud.google.com/auth/clients?project=planning-with-ai-b8d87 |
+| Deploy runs (GitHub Actions) | https://github.com/Tooonnnnyyy/restack/actions/workflows/deploy.yml |
+
 ## DP Breath (merged into PULSE as the Breathe hub)
 | What | Link |
 |---|---|
@@ -34,5 +40,5 @@ Every place a PULSE / ReStack / DP Breath asset lives. Links only; files stay wh
 - [Market research](MARKET-RESEARCH.md): 22 products, 15-item steal list, pricing.
 - [On-device AI](ON-DEVICE-AI.md): why and how PULSE runs a model inside the app.
 - [Apple Health Shortcut](APPLE-HEALTH-SHORTCUT.md): Apple Watch data into PULSE.
-- [Owner setup](OWNER-SETUP.md): one-time switches only the owner can flip (Google Calendar, Apple link, cloud sync).
+- [Owner setup](OWNER-SETUP.md): one-time switches (Google Calendar is done; Apple link and cloud sync remain).
 - [iPhone app roadmap](IOS-ROADMAP.md): HealthKit, EventKit and Apple Foundation Models, waiting for a Mac with Xcode.
