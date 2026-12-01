@@ -10,6 +10,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { importAppleEvents } from "@/features/calendar/sync";
+import { bridgeStartedRecently } from "@/features/calendar/appleBridge";
+import { formatShortDate, formatTime } from "@/lib/format";
 import { parseShortcutPayload, saveSamples, type BridgePayload } from "@/features/health/store";
 
 const METRIC_NAMES: Record<string, string> = {
@@ -27,6 +29,7 @@ export function ImportPage() {
   const navigate = useNavigate();
   const [payload, setPayload] = useState<BridgePayload | null>(null);
   const [message, setMessage] = useState("Reading data from your iPhone…");
+  const [started] = useState(bridgeStartedRecently);
 
   useEffect(() => {
     const hash = window.location.hash;
@@ -45,7 +48,7 @@ export function ImportPage() {
   const metrics = [...new Set(payload.samples.map((r) => METRIC_NAMES[r.metric] ?? r.metric))];
   const save = async () => {
     const added = await saveSamples(payload.samples);
-    const events = payload.events.length ? await importAppleEvents(payload.events) : 0;
+    const events = payload.events.length ? await importAppleEvents(payload.events, { replace: started }) : 0;
     setPayload(null);
     setMessage(`Saved ${added} health readings${events ? ` and ${events} calendar events` : ""}.`);
     window.setTimeout(() => navigate({ to: "/" }), 1000);
@@ -58,6 +61,27 @@ export function ImportPage() {
         {payload.samples.length > 0 && `Apple Health: ${metrics.join(", ")}. `}
         {payload.events.length > 0 && `Apple Calendar: ${payload.events.length} events.`}
       </p>
+      {!started && (
+        <p className="rounded-2xl border border-lavender/40 bg-lavender-tint/60 px-4 py-3 text-left text-sm">
+          This link was not started from PULSE on this device. Save only if you just ran PULSE Bridge on your own iPhone. Calendar
+          events will be added, never replaced.
+        </p>
+      )}
+      <details className="w-full rounded-2xl border border-border bg-card p-3 text-left text-sm">
+        <summary className="cursor-pointer font-medium">See everything that arrived</summary>
+        <ul className="mt-2 space-y-1 text-muted-foreground">
+          {payload.samples.map((r) => (
+            <li key={`${r.metric}${r.start_at}`}>
+              {METRIC_NAMES[r.metric] ?? r.metric}: {r.value} {r.unit} · {formatShortDate(r.start_at)}
+            </li>
+          ))}
+          {payload.events.map((e) => (
+            <li key={e.external_id}>
+              {formatShortDate(e.start_time)} {formatTime(e.start_time)} · {e.title}
+            </li>
+          ))}
+        </ul>
+      </details>
       <div className="flex gap-2">
         <Button onClick={save}>Save</Button>
         <Button variant="ghost" onClick={() => navigate({ to: "/" })}>
