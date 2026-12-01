@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on entities (CalendarConnection, CalendarEvent, UserProfile, AcademicTask), ./google, ./ics,
  *          disconnectDemoCalendar/getProfile from @/features/pulse/store
- * [OUTPUT]: provides syncGoogle(), importIcsFile(file), removeConnection(id), planExportItems(days), listConnections()
+ * [OUTPUT]: provides syncGoogle(), importAppleEvents(events), importIcsFile(file), removeConnection(id), planExportItems(days), listConnections()
  * [POS]: orchestration of web/src/features/calendar. A connection owns its events: every sync replaces that
  *        connection's rows, so edits and deletions in Google or Apple Calendar show up in PULSE. The first real
  *        calendar switches off the sample timetable.
@@ -35,7 +35,7 @@ async function replaceEvents(connection: CalendarConnection, rows: Partial<Calen
   return rows.length;
 }
 
-async function connectionFor(provider: "google" | "ics", label: string) {
+async function connectionFor(provider: "google" | "ics" | "apple", label: string) {
   const existing = (await listConnections()).find((c) => c.provider === provider && c.label === label);
   return existing ?? entities.CalendarConnection.create({ provider, label, ics_url: null, enabled: true });
 }
@@ -52,6 +52,15 @@ export async function importIcsFile(file: File) {
   const events = parseIcs(await file.text(), { from, to });
   const connection = await connectionFor("ics", file.name.replace(/\.ics$/i, "") || "Calendar file");
   return replaceEvents(connection, events);
+}
+
+/** Apple Calendar events delivered by the Apple bridge Shortcut (EventKit on the iPhone, all synced accounts). */
+export async function importAppleEvents(events: Pick<CalendarEvent, "title" | "start_time" | "end_time" | "location" | "external_id">[]) {
+  const connection = await connectionFor("apple", "Apple Calendar");
+  return replaceEvents(
+    connection,
+    events.map((e) => ({ ...e, all_day: false, notes: null, source: "apple" as const, event_type: /\b(lecture|tutorial|lab|seminar|class)\b/i.test(e.title) ? "class" : "personal" })),
+  );
 }
 
 export async function removeConnection(id: string) {

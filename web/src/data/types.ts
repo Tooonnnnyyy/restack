@@ -45,7 +45,7 @@ export interface UserProfile extends BaseRecord {
   trial_used: boolean;
 }
 
-export type CalendarSource = "sample" | "manual" | "google" | "ics" | "pulse" | "demo";
+export type CalendarSource = "sample" | "manual" | "google" | "ics" | "apple" | "pulse" | "demo";
 
 export interface CalendarEvent extends BaseRecord {
   title: string;
@@ -185,7 +185,8 @@ export type HealthMetric =
   | "sleep_minutes"
   | "steps"
   | "active_energy"
-  | "respiratory_rate";
+  | "respiratory_rate"
+  | "exercise_minutes";
 
 export interface HealthSample extends BaseRecord {
   metric: HealthMetric;
@@ -198,7 +199,7 @@ export interface HealthSample extends BaseRecord {
 }
 
 export interface CalendarConnection extends BaseRecord {
-  provider: "google" | "ics";
+  provider: "google" | "ics" | "apple";
   label: string;
   ics_url: string | null;
   last_synced_at: string | null;

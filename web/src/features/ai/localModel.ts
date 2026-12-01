@@ -83,6 +83,8 @@ export function loadLocalModel(): Promise<void> {
   return ready;
 }
 
+export const isLocalModelReady = () => state.status === "ready";
+
 export async function embedTexts(texts: string[]): Promise<number[][]> {
   await loadLocalModel();
   return new Promise((resolve, reject) => {

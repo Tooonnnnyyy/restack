@@ -3,7 +3,7 @@
  *          needsCrisisSupport from @/features/ai/safety; searchSelfCare from @/features/ai/localModel;
  *          nanoReply from @/features/ai/nano; CRISIS_LINES from @/features/breathe/library;
  *          checkInEnergy5, ENERGY_LABELS from @/features/pulse/model;
- *          freeWindowsFromNow, planBlocks, rankTasks from @/features/pulse/recommendation;
+ *          freeWindowsFromNow, rankTasks from @/features/pulse/recommendation; classifyIntent/runIntent/confirmPending from ./agent;
  *          formatMinutes, formatShortDate, formatTime from @/lib/format; parsers and types from ./
  * [OUTPUT]: provides companionReply({ data }) -> Promise<CompanionBrainResponse>
  * [POS]: on-device intelligence module of web/src/features/companion, replacing Base44 server function K from
@@ -17,12 +17,11 @@ import { nanoReply } from "@/features/ai/nano";
 import { needsCrisisSupport } from "@/features/ai/safety";
 import { CRISIS_LINES } from "@/features/breathe/library";
 import { checkInEnergy5, ENERGY_LABELS, type PredictionRow } from "@/features/pulse/model";
-import { freeWindowsFromNow, planBlocks, rankTasks, type FreeWindow } from "@/features/pulse/recommendation";
+import { freeWindowsFromNow, rankTasks, type FreeWindow } from "@/features/pulse/recommendation";
 import { formatMinutes, formatShortDate, formatTime } from "@/lib/format";
 import {
   extractDurationMinutes,
   extractExclusionSubject,
-  isPlanningQuestion,
   isRecommendationQuestion,
   isWellbeingMessage,
   parseBreakdownIntent,
@@ -30,6 +29,7 @@ import {
   parseTaskIntent,
 } from "./parsers";
 import type { CompanionBrainInput, CompanionBrainRequest, CompanionBrainResponse } from "./types";
+import { classifyIntent, confirmPending, runIntent } from "./agent";
 
 const NANO_SYSTEM_PROMPT =
   "You are PULSE Companion, a warm, supportive university study companion. Reply in 2-3 concise sentences. Use only the exact facts, tasks, windows, and resource titles provided — never invent tasks, deadlines, or events. Never give medical, diagnostic, or clinical advice.";
@@ -155,38 +155,6 @@ function buildTaskRecommendationSentence(
   return `${windowNote} at ${ENERGY_LABELS[energy5]?.toLowerCase() ?? "steady"} energy (${energy5}/5), your best match is ${sessionNote}. ${best.explanation}`;
 }
 
-function buildPlanReply(ctx: GroundedContext): string {
-  const open = ctx.tasks
-    .filter((t) => t.status !== "done")
-    .sort((a, b) => {
-      const da = a.deadline ? new Date(a.deadline).getTime() : Number.MAX_SAFE_INTEGER;
-      const db = b.deadline ? new Date(b.deadline).getTime() : Number.MAX_SAFE_INTEGER;
-      return da - db;
-    });
-
-  if (!open.length) {
-    return "You don't have any open tasks in PULSE yet. Tell me what's coming up over the next few days and I'll draft them so we can plan them out.";
-  }
-
-  const horizonEnd = new Date(ctx.now.getTime() + 3 * 24 * 36e5);
-  const dueSoon = open.filter((t) => t.deadline && new Date(t.deadline) <= horizonEnd);
-  const focusList = (dueSoon.length ? dueSoon : open).slice(0, 3);
-  const summary = focusList
-    .map((t) => `${t.title}${t.course ? ` (${t.course})` : ""}${t.deadline ? ` due ${formatShortDate(t.deadline)}` : ""}, ${formatMinutes(t.duration_minutes)}`)
-    .join("; ");
-
-  const energy5 = checkInEnergy5(ctx.checkIn) ?? 3;
-  const ranked = rankTasks(open, { energy: energy5 * 2, windows: ctx.freeWindows, predictions: ctx.predictions, now: ctx.now });
-  const blocks = planBlocks(ranked, ctx.freeWindows, 2);
-
-  if (blocks.length) {
-    const firstBlock = blocks[0];
-    return `Here is what's at the front of your queue: ${summary}. Today, start with ${formatMinutes(firstBlock.minutes)} on "${firstBlock.task.title}" at ${formatTime(firstBlock.start)}, then chip away at the next deadline in smaller sessions.`;
-  }
-
-  return `Here is what's coming up first: ${summary}. There isn't a free window left on today's calendar, so aim to tackle "${focusList[0].title}" during your strongest energy block tomorrow.`;
-}
-
 /**
  * On-device replacement for PULSE Companion server function K.
  * Contract: ({ data }) => Promise<{ reply, task?, subtasks?, checkIn?, missing?, targetTaskId? }>.
@@ -199,8 +167,13 @@ export async function companionReply({ data }: CompanionBrainRequest): Promise<C
     return { reply: buildCrisisReply() };
   }
 
+  // 1b. "yes" accepts the plan the Companion just offered; "I'm crashing" re-plans immediately.
+  const accepted = await confirmPending(message);
+  if (accepted) return { reply: accepted };
+  const intent = await classifyIntent(message);
+  if (intent === "crash") return { reply: await runIntent("crash") };
+
   const ctx = await resolveContext(data);
-  const currentEnergy5 = checkInEnergy5(ctx.checkIn) ?? 3;
 
   // 2a. Breakdown intent (turns an existing or described task into subtasks).
   const breakdown = parseBreakdownIntent(message, ctx.tasks, ctx.now);
@@ -288,26 +261,7 @@ export async function companionReply({ data }: CompanionBrainRequest): Promise<C
     };
   }
 
-  // 5. Planning and task recommendation fallback, grounded in real records.
-  if (isPlanningQuestion(message)) {
-    const templateReply = buildPlanReply(ctx);
-    return { reply: await phraseWithNano(message, templateReply) };
-  }
-
-  if (asksNext) {
-    const templateReply = buildTaskRecommendationSentence(ctx, currentEnergy5, durationInMessage, excludeSubject);
-    return { reply: await phraseWithNano(message, templateReply) };
-  }
-
-  // General conversational reply grounded in current state.
-  const openCount = ctx.tasks.filter((t) => t.status !== "done").length;
-  const nextWindow = ctx.freeWindows[0];
-  const windowText = nextWindow
-    ? `you have ${formatMinutes(nextWindow.minutes)} free starting at ${formatTime(nextWindow.start)}`
-    : "your calendar looks full for the rest of today";
-  const templateReply = openCount
-    ? `You currently have ${openCount} open ${openCount === 1 ? "task" : "tasks"} and ${windowText}. Ask me what to work on right now, describe a new task, or tell me how your energy feels so I can log a check-in.`
-    : `You don't have any open tasks saved yet, and ${windowText}. Describe an assignment or quiz to draft a task, or tell me how you're feeling to log an energy check-in.`;
-
-  return { reply: await phraseWithNano(message, templateReply) };
+  // 5. Everything else goes to the acting agent: what now, plan, what's due, status, greeting, help.
+  if (durationInMessage || excludeSubject) return { reply: buildTaskRecommendationSentence(ctx, checkInEnergy5(ctx.checkIn) ?? 3, durationInMessage, excludeSubject) };
+  return { reply: await runIntent(intent) };
 }

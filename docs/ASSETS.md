@@ -34,4 +34,5 @@ Every place a PULSE / ReStack / DP Breath asset lives. Links only; files stay wh
 - [Market research](MARKET-RESEARCH.md): 22 products, 15-item steal list, pricing.
 - [On-device AI](ON-DEVICE-AI.md): why and how PULSE runs a model inside the app.
 - [Apple Health Shortcut](APPLE-HEALTH-SHORTCUT.md): Apple Watch data into PULSE.
-- [Owner setup](OWNER-SETUP.md): the two one-time switches only the owner can flip (cloud sync, Google Calendar).
+- [Owner setup](OWNER-SETUP.md): one-time switches only the owner can flip (Google Calendar, Apple link, cloud sync).
+- [iPhone app roadmap](IOS-ROADMAP.md): HealthKit, EventKit and Apple Foundation Models, waiting for a Mac with Xcode.
