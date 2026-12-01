@@ -18,9 +18,9 @@ import { formatShortDate } from "@/lib/format";
 import { HeartRateScan } from "@/features/health/HeartRateScan";
 import { readAppleHealthExport } from "@/features/health/appleHealth";
 import { computeReadiness } from "@/features/health/readiness";
-import { loadSamples, saveSamples, shortcutKey } from "@/features/health/store";
+import { loadSamples, saveSamples } from "@/features/health/store";
+import { APPLE_BRIDGE_GUIDE, APPLE_BRIDGE_URL, isIPhone } from "@/features/calendar/appleBridge";
 
-const SHORTCUT_GUIDE = "https://github.com/Tooonnnnyyy/restack/blob/main/docs/APPLE-HEALTH-SHORTCUT.md";
 
 function daily(samples: HealthSample[], metric: HealthSample["metric"], reduce: "avg" | "max" | "sum") {
   const days = new Map<string, number[]>();
@@ -105,41 +105,28 @@ export function HealthPage() {
         <HeartRateScan onSaved={refresh} />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            <Apple className="h-4 w-4" /> Apple Health & Apple Watch
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal/30 bg-teal-tint/50 p-5">
+        <div className="max-w-xl">
+          <p className="flex items-center gap-2 font-display text-base font-semibold text-primary">
+            <Apple className="h-4 w-4" /> Connect Apple Health
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            On your iPhone: Health › your profile › Export All Health Data. Choose the export.zip here. The last 60 days are read on this device.
+          <p className="mt-1 text-sm text-muted-foreground">
+            One tap on your iPhone, then Allow. Steps, workouts, sleep, heart rate and HRV from your Apple Watch flow into PULSE every morning, together with your Apple Calendar.
           </p>
-          {importing !== null ? (
-            <Progress value={importing} className="mt-4" />
-          ) : (
-            <Button asChild className="mt-4">
-              <label>
-                <Upload /> Choose export.zip
-                <input type="file" accept=".zip,.xml,application/zip,text/xml" className="sr-only" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
-              </label>
-            </Button>
-          )}
         </div>
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            <Smartphone className="h-4 w-4" /> Daily sync with an iPhone Shortcut
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            A Shortcut reads last night's sleep, resting heart rate and HRV from Apple Health and opens PULSE with them. Run it each morning, or let an automation run it when you turn off your alarm.
-          </p>
-          <p className="mt-3 text-sm">
-            Your Shortcut key: <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs">{shortcutKey()}</code>
-          </p>
-          <Button variant="outline" asChild className="mt-4">
-            <a href={SHORTCUT_GUIDE} target="_blank" rel="noreferrer">
-              Set up the Shortcut
+        {APPLE_BRIDGE_URL ? (
+          <Button asChild>
+            <a href={APPLE_BRIDGE_URL}>
+              <Smartphone /> {isIPhone() ? "Connect" : "Open on your iPhone"}
             </a>
           </Button>
-        </div>
+        ) : (
+          <Button variant="outline" asChild>
+            <a href={APPLE_BRIDGE_GUIDE} target="_blank" rel="noreferrer">
+              <Smartphone /> Set up the iPhone link
+            </a>
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -172,6 +159,20 @@ export function HealthPage() {
           </div>
         </div>
       </div>
+      <details className="rounded-2xl border border-border bg-card p-5">
+        <summary className="cursor-pointer text-sm font-medium text-muted-foreground">Other ways to bring in data</summary>
+        <p className="mt-3 text-sm text-muted-foreground">Import years of history at once: on the iPhone, Health › your profile › Export All Health Data, then choose the file here.</p>
+        {importing !== null ? (
+          <Progress value={importing} className="mt-3" />
+        ) : (
+          <Button asChild variant="outline" className="mt-3">
+            <label>
+              <Upload /> Choose export.zip
+              <input type="file" accept=".zip,.xml,application/zip,text/xml" className="sr-only" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+            </label>
+          </Button>
+        )}
+      </details>
     </div>
   );
 }

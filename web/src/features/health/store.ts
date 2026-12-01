@@ -11,7 +11,7 @@ import { awardXp, todayKey } from "@/features/gamification/xp";
 import type { NewSample } from "./appleHealth";
 import { computeReadiness } from "./readiness";
 
-const METRICS: HealthMetric[] = ["heart_rate", "resting_heart_rate", "hrv_sdnn", "sleep_minutes", "steps", "active_energy", "respiratory_rate"];
+const METRICS: HealthMetric[] = ["heart_rate", "resting_heart_rate", "hrv_sdnn", "sleep_minutes", "steps", "active_energy", "respiratory_rate", "exercise_minutes"];
 
 export async function loadSamples(days = 30): Promise<HealthSample[]> {
   const since = new Date(Date.now() - days * 864e5).toISOString();
@@ -41,7 +41,8 @@ export async function saveSamples(rows: NewSample[]) {
 
 /**
  * iPhone Shortcut format (URL fragment, never sent to a server):
- *   https://<app>/import#d=<base64url of {"v":1,"k":"<shortcut key>","samples":[{"m":"heart_rate","v":62,"s":"2026-11-30T07:00:00-05:00"}]}>
+ *   https://<app>/import#d=<base64url of {"v":2,"samples":[{"m":"steps","v":8432,"s":"2026-11-30T00:00:00-05:00"}],
+ *                                          "events":[{"t":"CHM 1321 Lecture","s":"...","e":"...","l":"STEM"}]}>
  */
 export const SHORTCUT_FORMAT = { version: 1, metrics: METRICS };
 
@@ -53,39 +54,58 @@ const UNITS: Record<HealthMetric, string> = {
   steps: "count",
   active_energy: "kcal",
   respiratory_rate: "breaths/min",
+  exercise_minutes: "min",
 };
 
-const KEY_STORAGE = "pulse:shortcut-key";
-
-/** Per-device pairing key the Shortcut must send back, so a random link cannot write data into this device. */
-export function shortcutKey() {
-  let key = localStorage.getItem(KEY_STORAGE);
-  if (!key) {
-    key = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("");
-    localStorage.setItem(KEY_STORAGE, key);
-  }
-  return key;
+export interface BridgeEvent {
+  title: string;
+  start_time: string;
+  end_time: string;
+  location: string | null;
+  external_id: string;
 }
 
-export function parseShortcutPayload(hash: string): NewSample[] {
+export interface BridgePayload {
+  samples: NewSample[];
+  events: BridgeEvent[];
+}
+
+/**
+ * Reads the Apple bridge Shortcut payload (v1: health only, v2: health + Apple Calendar events).
+ * One shared iCloud Shortcut works for everyone, so there is no per-device key; instead the import page always shows
+ * what arrived and saves nothing until the student confirms.
+ */
+export function parseShortcutPayload(hash: string): BridgePayload {
   const encoded = new URLSearchParams(hash.replace(/^#/, "")).get("d");
-  if (!encoded) return [];
-  const json = new TextDecoder().decode(Uint8Array.from(atob(encoded.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
-  const payload = JSON.parse(json) as { v?: number; k?: string; samples?: { m: string; v: number; s: string; e?: string; d?: string }[] };
-  if (payload.v !== 1 || !Array.isArray(payload.samples)) throw new Error("Unknown Shortcut format.");
-  if (!payload.k || payload.k !== localStorage.getItem(KEY_STORAGE)) {
-    throw new Error("This link is not paired with this device. Copy your Shortcut key from Body data into the Shortcut.");
-  }
-  return payload.samples
+  if (!encoded) return { samples: [], events: [] };
+  const padded = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  const json = new TextDecoder().decode(Uint8Array.from(atob(padded + "===".slice((padded.length + 3) % 4)), (c) => c.charCodeAt(0)));
+  const payload = JSON.parse(json) as {
+    v?: number;
+    samples?: { m: string; v: number | string; s: string; e?: string; d?: string }[];
+    events?: { t?: string; s: string; e?: string; l?: string; id?: string }[];
+  };
+  if ((payload.v !== 1 && payload.v !== 2) || !Array.isArray(payload.samples)) throw new Error("Unknown Shortcut format.");
+  const samples = payload.samples
     .filter((s) => METRICS.includes(s.m as HealthMetric) && Number.isFinite(Number(s.v)) && !Number.isNaN(Date.parse(s.s)))
     .slice(0, 5000)
     .map((s) => ({
       metric: s.m as HealthMetric,
-      value: Number(s.v),
+      value: Math.round(Number(s.v) * 10) / 10,
       unit: UNITS[s.m as HealthMetric],
       start_at: new Date(s.s).toISOString(),
       end_at: s.e && !Number.isNaN(Date.parse(s.e)) ? new Date(s.e).toISOString() : null,
       source: "ios_shortcut",
       device: s.d ? String(s.d).slice(0, 60) : null,
     }));
+  const events = (payload.events ?? [])
+    .filter((e) => !Number.isNaN(Date.parse(e.s)))
+    .slice(0, 500)
+    .map((e) => {
+      const start = new Date(e.s);
+      const end = e.e && !Number.isNaN(Date.parse(e.e)) ? new Date(e.e) : new Date(start.getTime() + 60 * 6e4);
+      const title = String(e.t ?? "Busy").slice(0, 120);
+      return { title, start_time: start.toISOString(), end_time: end.toISOString(), location: e.l ? String(e.l).slice(0, 120) : null, external_id: e.id ?? `${title}@${start.toISOString()}` };
+    });
+  return { samples, events };
 }

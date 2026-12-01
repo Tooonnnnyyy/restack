@@ -7,7 +7,8 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, CalendarPlus, Check, HeartPulse, RefreshCw, Trash2, Upload } from "lucide-react";
+import { CalendarDays, CalendarPlus, Check, HeartPulse, RefreshCw, Smartphone, Trash2, Upload } from "lucide-react";
+import { APPLE_BRIDGE_GUIDE, APPLE_BRIDGE_URL, isIPhone } from "@/features/calendar/appleBridge";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ export function ConnectionsPage() {
 
   const google = connections.find((c) => c.provider === "google");
   const files = connections.filter((c) => c.provider === "ics");
+  const apple = connections.find((c) => c.provider === "apple");
 
   const exportPlan = () =>
     run("export", async () => {
@@ -84,7 +86,7 @@ export function ConnectionsPage() {
                 : "Read your classes and plans, then write PULSE study blocks back as events."}
             </p>
             {!googleCalendarConfigured && (
-              <p className="mt-2 text-xs text-muted-foreground">Google sign-in for calendars is not switched on in this copy yet. Use the .ics option below meanwhile.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Turning on soon: the Google sign-in for calendars is waiting for one owner approval.</p>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -113,8 +115,62 @@ export function ConnectionsPage() {
         </div>
       </section>
 
-      <section className={card}>
-        <p className={label}>Apple Calendar, iCloud, Outlook or any .ics</p>
+      <section className={`${card} flex flex-wrap items-start justify-between gap-3`}>
+        <div className="max-w-xl">
+          <p className={label}>Apple Calendar + Apple Health</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {apple?.last_synced_at
+              ? `Last synced ${formatShortDate(apple.last_synced_at)} at ${formatTime(apple.last_synced_at)}.`
+              : "One tap on your iPhone, then Allow. PULSE gets your Apple Calendar (including Google or school calendars on that phone) plus steps, workouts, sleep and heart rate, every morning."}
+          </p>
+        </div>
+        {APPLE_BRIDGE_URL ? (
+          <Button asChild>
+            <a href={APPLE_BRIDGE_URL}>
+              <Smartphone /> {isIPhone() ? (apple ? "Sync now" : "Connect") : "Open on your iPhone"}
+            </a>
+          </Button>
+        ) : (
+          <Button variant="outline" asChild>
+            <a href={APPLE_BRIDGE_GUIDE} target="_blank" rel="noreferrer">
+              <Smartphone /> Set up the iPhone link
+            </a>
+          </Button>
+        )}
+      </section>
+
+      <section className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+        <div>
+          <p className={label}>Sample timetable</p>
+          <p className="mt-2 text-sm text-muted-foreground">A demo uOttawa week so you can try PULSE before connecting a real calendar.</p>
+        </div>
+        <Switch
+          checked={profile?.demo_calendar_connected !== false}
+          disabled={!profile || busy !== null}
+          onCheckedChange={(on) =>
+            run("demo", async () => {
+              if (on) await reconnectDemoCalendar(profile);
+              else await disconnectDemoCalendar(profile);
+              return on ? "Sample timetable on." : "Sample timetable off.";
+            })
+          }
+          aria-label="Sample timetable"
+        />
+      </section>
+
+      <section className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+        <div>
+          <p className={label}>Apple Watch & body data</p>
+          <p className="mt-2 text-sm text-muted-foreground">Sleep, resting heart rate and HRV tune your energy curve.</p>
+        </div>
+        <Button variant="outline" asChild>
+          <Link to="/health">
+            <HeartPulse /> Open Body data
+          </Link>
+        </Button>
+      </section>
+      <details className="rounded-2xl border border-border bg-card p-5">
+        <summary className="cursor-pointer text-sm font-medium text-muted-foreground">Other ways: calendar files</summary>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <div>
             <p className="text-sm font-medium">Import a calendar</p>
@@ -158,38 +214,7 @@ export function ConnectionsPage() {
             ))}
           </ul>
         )}
-      </section>
-
-      <section className={`${card} flex flex-wrap items-center justify-between gap-3`}>
-        <div>
-          <p className={label}>Sample timetable</p>
-          <p className="mt-2 text-sm text-muted-foreground">A demo uOttawa week so you can try PULSE before connecting a real calendar.</p>
-        </div>
-        <Switch
-          checked={profile?.demo_calendar_connected !== false}
-          disabled={!profile || busy !== null}
-          onCheckedChange={(on) =>
-            run("demo", async () => {
-              if (on) await reconnectDemoCalendar(profile);
-              else await disconnectDemoCalendar(profile);
-              return on ? "Sample timetable on." : "Sample timetable off.";
-            })
-          }
-          aria-label="Sample timetable"
-        />
-      </section>
-
-      <section className={`${card} flex flex-wrap items-center justify-between gap-3`}>
-        <div>
-          <p className={label}>Apple Watch & body data</p>
-          <p className="mt-2 text-sm text-muted-foreground">Sleep, resting heart rate and HRV tune your energy curve.</p>
-        </div>
-        <Button variant="outline" asChild>
-          <Link to="/health">
-            <HeartPulse /> Open Body data
-          </Link>
-        </Button>
-      </section>
+      </details>
     </div>
   );
 }
